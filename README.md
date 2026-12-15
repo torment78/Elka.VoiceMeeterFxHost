@@ -21,14 +21,11 @@ right. This prevents an incomplete processing chain from leaking dry audio.
 
 [Download the latest release](https://github.com/torment78/Elka.VoiceMeeterFxHost/releases/latest)
 
-**0.8.3.0 is the signed stable Windows release.** It adds **Donate** buttons in
-the menu and at the bottom of the left sidebar, opening the
-[ElkaSoft Ko-fi page](https://ko-fi.com/msffixit). Audio processing and routing
-are unchanged. The installer, application, embedded worker and native libraries
-are digitally signed and timestamped. Portable downloads contain the same
-signed binaries; SHA-256 checksums accompany the release.
-
-**[0.8.3.32 is the unsigned development prerelease](https://github.com/torment78/Elka.VoiceMeeterFxHost/releases/tag/v0.8.3.32).**
+**[0.8.4.0 is the signed stable Windows release](https://github.com/torment78/Elka.VoiceMeeterFxHost/releases/tag/v0.8.4.0).**
+It promotes the tested 0.8.3.32 build without changing audio processing or
+routing. The application, native worker, libraries, installer and uninstaller
+are digitally signed and timestamped. The [Beta mirror](https://github.com/torment78/Elka.VoiceMeeterFxHost/releases/tag/v0.8.4.0%2Bdev)
+offers the same signed downloads and SHA-256 checksums.
 
 This update addresses **canvas flicker and meter drawing overhead**. VU meters
 reuse their drawing cells without repeatedly invalidating page layout, and
@@ -95,9 +92,9 @@ The preceding development improvements remain available:
   teardown is also hardened; the reported intermittent vendor-editor crash
   has not been reproduced in isolated checks.
 
-See [what changed in 0.8.3.32](docs/DevelopmentChanges.md) for details and limits,
+See [what changed in 0.8.4.0](docs/DevelopmentChanges.md) for details and limits,
 and [Back and VST settings history](docs/UserGuide.md#back-and-vst-settings-history)
-for use. This release changes canvas rendering and selection, not native audio processing.
+for use.
 
 The shutdown safeguards from **0.8.3.24** remain:
 The tray now runs independently of the main window, keeping **Shutdown**
@@ -196,9 +193,9 @@ Canvas scrolling now follows nodes dragged beyond its edges without shifting
 the other nodes, and dragging the VST-list scrollbar no longer starts a plugin
 drag. Those earlier scanning and canvas fixes do not change audio processing.
 
-## DSP Performance In The Dev Build
+## DSP Performance
 
-The development build includes **DSP Performance** and **DSP Overrun Log**.
+FX Host includes **DSP Performance** and **DSP Overrun Log**.
 Click their headings above the normal **Log** in the sidebar to expand them.
 
 - **Application usage:** CPU, RAM and the engine's processing peak, with the
@@ -227,7 +224,7 @@ prove an audible glitch. See the [DSP diagnostics guide](docs/DspDiagnostics.md)
 for the readings, refresh rates, saved log and measurement limits.
 
 **Known issue under investigation:** intermittent clicks have been reported in
-normal callback mode without recorded DSP overruns. This development release
+normal callback mode without recorded DSP overruns. This release
 does not claim to fix them; their cause is not yet confirmed.
 
 ## Requirements
@@ -248,7 +245,7 @@ does not claim to fix them; their cause is not yet confirmed.
 4. Open **VST / Route**.
 5. Use **Scan** once, or add a custom plugin folder and scan it.
 6. Add a VST by double-clicking it, dragging it to the canvas, or selecting it
-   and pressing `Enter`. In the dev build, you can also drop a VST file directly
+   and pressing `Enter`. You can also drop a VST file directly
    from File Explorer without scanning its whole folder first.
 7. Connect a left source pin to the VST input.
 8. Connect the VST output to a right destination pin.
@@ -320,8 +317,8 @@ edges, without creating external cables or replacing existing mappings.
 - Optional stable/beta update checks and installer downloads from the
   [Menu](docs/UserGuide.md#application-updates).
 - A custom **FX Host** button inside supported VoiceMeeter versions.
-- [DSP performance and overrun diagnostics](docs/DspDiagnostics.md) in the
-  development build, with separate Input, Output, Main, and ASIO cycle budgets.
+- [DSP performance and overrun diagnostics](docs/DspDiagnostics.md) with
+  separate Input, Output, Main, and ASIO cycle budgets.
 
 ## Documentation
 

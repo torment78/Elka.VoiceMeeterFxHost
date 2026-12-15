@@ -53,6 +53,11 @@ ZIP, and installer. This route is intended for unsigned development builds.
 
 ## Official Signed Release Gate
 
+Keep all four version components. To promote a tested development build,
+increment the third component and reset the fourth to zero (for example,
+`0.8.3.32` becomes `0.8.4.0`). Subsequent unsigned development builds
+increment only the fourth component: `0.8.4.1`, `0.8.4.2`, and so on.
+
 Official releases use a local-only SSL.com workflow that is deliberately not
 stored in the public repository. It must:
 
@@ -75,7 +80,7 @@ configuration, or the repository.
 FX Host embeds executable payloads, so the local-only launcher uses three
 dependent batches, with one local OTP approval per batch:
 
-1. Sign the worker EXE/DLL, native bridge, realtime core, and prepared Inno
+1. Sign the native worker EXE, native bridge, realtime core, and prepared Inno
    uninstaller after malware-scanning each file.
 2. Rebuild the managed host with `UsePrebuiltSignedPayloads=true`, preserving
    those exact signed payloads. Sign the folder application's EXE and DLL.

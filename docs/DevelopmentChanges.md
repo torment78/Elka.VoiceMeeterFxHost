@@ -1,5 +1,23 @@
 # Development Changes
 
+## 0.8.4.0 - Signed Stable
+
+Windows x64 - digitally signed. Stable and Beta receive identical downloads
+based on 0.8.3.32. There are no new audio or routing changes in this promotion.
+
+Highlights since 0.8.3.0:
+
+- Monitor DSP usage, overruns, endpoint levels and held peaks. Control VSTs
+  and groups from the floating widget or with global hotkeys.
+- Load individual WaveShell effects, use the native plugin worker and see
+  failed plugins. Slow Waves restores keep saved data and wiring for retry.
+- Drop plugins from Explorer, rename nodes, customize routing colors and
+  restore recent edits with Back.
+- Select nodes and cables together on the main canvas and inside groups.
+  Cables follow during dragging and VU meters no longer cause canvas flicker.
+
+The entries below describe the original development releases.
+
 ## 0.8.3.32 - Unsigned Dev
 
 Windows x64 development prerelease from the `dev` branch. The EXE, portable

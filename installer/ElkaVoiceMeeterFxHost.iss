@@ -309,6 +309,7 @@ begin
 end;
 
 #include "VoicemeeterPriority.iss"
+#include "EditionInstallGuard.iss"
 
 procedure AddBrandLogo(var Logo: TBitmapImage; ParentPage: TNewNotebookPage; LeftEdge: Integer);
 begin

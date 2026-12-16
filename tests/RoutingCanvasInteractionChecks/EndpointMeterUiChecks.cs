@@ -169,8 +169,12 @@ public partial class MainWindow
             {
                 Assert(Descendants(settings).OfType<Button>().Any(b => b.Content as string == "Node VU Meters"),
                     "Settings retains the VU preference");
-                Assert(Descendants(settings).OfType<Button>().Any(b => b.Content as string == "Rollback"),
-                    "Settings includes rollback navigation");
+                bool hasRollback = Descendants(settings).OfType<Button>().Any(b => b.Content as string == "Rollback");
+#if FXHOST_REWORKED
+                Assert(!hasRollback, "Reworked does not offer standard release rollback");
+#else
+                Assert(hasRollback, "Settings includes rollback navigation");
+#endif
                 Assert(Descendants(settings).OfType<Button>().Any(b => b.Content as string == "High Process Priority"),
                     "Settings includes the process priority preference");
                 Assert(!Descendants(settings).OfType<ComboBox>().Any(), "hotkey assignments are not embedded in Settings");

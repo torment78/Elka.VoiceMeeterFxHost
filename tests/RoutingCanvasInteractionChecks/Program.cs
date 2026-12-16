@@ -36,6 +36,9 @@ internal static class CanvasInteractionChecks
         if (args.Contains("--window-placement")) { WindowPlacementChecks.Run(); return 0; }
         var shutdownWorker = Array.IndexOf(args, "--shutdown-worker");
         var window = new MainWindow(new CanvasTestSession(allowShutdown: shutdownWorker >= 0));
+#if FXHOST_REWORKED
+        if (args.Contains("--reworked")) { window.CheckReworked(); return 0; }
+#endif
         if (shutdownWorker >= 0) return window.RunShutdownScenario(args[shutdownWorker + 1], app);
         if (args.Contains("--profile-layout"))
         {

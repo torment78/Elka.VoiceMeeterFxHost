@@ -7,6 +7,8 @@ namespace Elka.VoiceMeeterFxHost.App;
 
 public partial class App : Application
 {
+    internal Action<MainWindow>? HostReady { get; init; }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         StartupCrashLogger.InstallDispatcherHandler(this);
@@ -17,6 +19,7 @@ public partial class App : Application
         MainWindow = window;
         // Tray-only startup still needs an HWND for VoiceMeeter's WM_COMMAND messages.
         new WindowInteropHelper(window).EnsureHandle();
+        HostReady?.Invoke(window);
         if (!window.ShouldStartHiddenToTray)
         {
             window.Show();

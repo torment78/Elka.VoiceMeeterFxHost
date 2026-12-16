@@ -11,6 +11,10 @@
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <Compile Include="../../src/app-wpf/App.xaml.cs" Link="App.xaml.cs" />
+    <Compile Include="../../src/app-wpf/SingleInstanceCoordinator.cs" Link="SingleInstanceCoordinator.cs" />
+    <Compile Include="../../src/app-wpf/EditionChoiceWindow.cs" Link="EditionChoiceWindow.cs" />
+    <Compile Include="../../src/app-wpf/ApplicationRestart.cs" Link="ApplicationRestart.cs" />
+    <Page Include="../../src/app-wpf/Themes/ElkaTheme.xaml" Link="Themes/ElkaTheme.xaml" />
     <Compile Include="../../src/app-wpf/AuxiliaryWindowPlacement.cs" Link="AuxiliaryWindowPlacement.cs" />
     <Compile Include="../../src/app-wpf/MainWindow.Activation.cs" Link="MainWindow.Activation.cs" />
     <Compile Include="../../src/app-wpf/VoicemeeterButtonRegistration.cs" Link="VoicemeeterButtonRegistration.cs" />

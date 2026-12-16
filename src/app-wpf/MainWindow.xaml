@@ -43,7 +43,7 @@
                  RenderOptions.BitmapScalingMode="HighQuality" />
                 </Border>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Elka VoiceMeeter FX Host"
+                    <TextBlock x:Name="ProductTitle" Text="Elka VoiceMeeter FX Host"
                      FontSize="26"
                      FontWeight="SemiBold" />
                     <TextBlock x:Name="MixerTypeTextBlock"

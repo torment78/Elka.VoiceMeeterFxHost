@@ -9,6 +9,12 @@
     <StartupObject>CanvasInteractionChecks</StartupObject>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Reworked'">
+    <DefineConstants>$(DefineConstants);FXHOST_REWORKED</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'Reworked'">
+    <Compile Include="../../src/app-wpf/Reworked/*.cs" Link="App/Reworked/%(Filename)%(Extension)" />
+  </ItemGroup>
   <ItemGroup>
     <Compile Include="../Shared/FakePeakHoldSource.cs" Link="FakePeakHoldSource.cs" />
     <Compile Include="../Shared/ParameterSnapshotFixture.cs" Link="ParameterSnapshotFixture.cs" />

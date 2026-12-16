@@ -15,7 +15,8 @@ public partial class MainWindow
             .Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
-    private async Task DropPluginFilesAsync(string[] paths, Point position, PluginGroupSnapshot? group = null)
+    private async Task DropPluginFilesAsync(string[] paths, Point position, PluginGroupSnapshot? group = null,
+        CallbackMode? chainMode = null, Action<PluginNodeSnapshot>? onAdded = null)
     {
         foreach (var path in paths)
         {
@@ -53,7 +54,8 @@ public partial class MainWindow
             }
             var choiceToLoad = matches.Length == 1 ? matches[0] : ChooseDroppedPlugin(matches);
             if (choiceToLoad is null) continue;
-            var loadedNode = await AddPluginNodeAsync(choiceToLoad, position, group);
+            var loadedNode = await AddPluginNodeAsync(choiceToLoad, position, group, chainMode);
+            if (loadedNode != null) onAdded?.Invoke(loadedNode);
             RememberDroppedPluginFolder(path, loadedNode);
             position.Offset(28, 28);
         }

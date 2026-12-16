@@ -9,7 +9,11 @@ internal sealed record TrayReloadItem(string Name, int InstanceId, Action Reload
 // synchronously call the WPF dispatcher, query the engine, or read plugin state.
 internal sealed class TrayController : IDisposable
 {
+#if FXHOST_REWORKED
+    private const string Title = "Elka FX Host for Reworked";
+#else
     private const string Title = "Elka VoiceMeeter FX Host";
+#endif
     private const string FailureTag = "failed-vst";
     private readonly object _gate = new();
     private readonly Queue<Action<Forms.NotifyIcon>> _pending = new();

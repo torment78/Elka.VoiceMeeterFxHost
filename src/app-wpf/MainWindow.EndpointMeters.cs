@@ -44,6 +44,17 @@ public partial class MainWindow
         if (bucket == _endpointMeterRenderBucket) return;
         _endpointMeterRenderBucket = bucket;
         double now = timestamp / (double)Stopwatch.Frequency;
+#if FXHOST_REWORKED
+        for (int i = 0; i < _visibleMeterGroups.Length; i++)
+        {
+            bool fresh = reader.Take(i, _endpointMeterPeaks);
+            foreach (var item in _visibleMeterGroups[i])
+            {
+                item.View.Advance(fresh ? _endpointMeterPeaks : null, now);
+                item.Indicator.Refresh();
+            }
+        }
+#else
         for (int i = 0; i < _endpointMeters.Count; i++)
         {
             var item = _endpointMeters[i];
@@ -51,10 +62,14 @@ public partial class MainWindow
             item.View.Advance(fresh ? _endpointMeterPeaks : null, now);
             item.Indicator.Refresh();
         }
+#endif
     }
 
     private void StopEndpointMeterRendering()
     {
+#if FXHOST_REWORKED
+        _dragMeterTimer?.Stop();
+#endif
         if (_endpointMeterRendering) CompositionTarget.Rendering -= RenderEndpointMeters;
         _endpointMeterRendering = false;
         _endpointMeterRenderBucket = -1;
@@ -77,15 +92,29 @@ public partial class MainWindow
         SyncEndpointPeakWatches();
         _endpointPeakDisplayActive = !_isShuttingDown && IsVisible && WindowState != WindowState.Minimized &&
             RoutingCanvas.IsVisible && _workspaceView == WorkspaceView.Vst;
+#if FXHOST_REWORKED
+        var chainMeters = _chains.Values.Where(w => w.IsVisible && w.WindowState != WindowState.Minimized)
+            .SelectMany(w => w.Meters).ToArray();
+        var targets = _endpointPeakDisplayActive
+            ? _endpointMeters.Select(m => new ChainMeter(m.Address, m.View, m.Indicator)).Concat(chainMeters)
+            : chainMeters;
+        _endpointPeakDisplayActive |= chainMeters.Length != 0;
+        _visibleMeterGroups = targets.GroupBy(m => m.Address).Select(g => g.ToArray()).ToArray();
+#endif
         PollEndpointPeakHolds();
         if (_endpointPeakDisplayActive)
         {
             RefreshEndpointPeakIndicators();
         }
+#if FXHOST_REWORKED
+        if (!_settings.NodeVuMetersEnabled || _isShuttingDown || _visibleMeterGroups.Length == 0) { StopEndpointMeters(); return; }
+        var addresses = _visibleMeterGroups.Select(group => group[0].Address).ToArray();
+#else
         bool active = _settings.NodeVuMetersEnabled && !_isShuttingDown && IsVisible && WindowState != WindowState.Minimized &&
             RoutingCanvas.IsVisible && _workspaceView == WorkspaceView.Vst && _endpointMeters.Count > 0;
         if (!active) { StopEndpointMeters(); return; }
         var addresses = _endpointMeters.Select(item => item.Address).ToArray();
+#endif
         if (_endpointMeterReader?.Matches(addresses) != true)
         {
             StopEndpointMeters();
@@ -93,8 +122,12 @@ public partial class MainWindow
         }
         if (!_endpointMeterRendering)
         {
-            CompositionTarget.Rendering += RenderEndpointMeters;
             _endpointMeterRendering = true;
+#if FXHOST_REWORKED
+            UpdateChainMeterCadence();
+#else
+            CompositionTarget.Rendering += RenderEndpointMeters;
+#endif
         }
     }
 

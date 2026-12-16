@@ -1,4 +1,19 @@
-# Elka VoiceMeeter FX Host
+# Elka FX Host for Reworked
+
+This branch builds a separate edition for Reworked skins. Download it from
+[GitHub Releases](https://github.com/torment78/Elka.VoiceMeeterFxHost/releases/tag/reworked-v0.8.4.0).
+It can be installed alongside regular FX Host, but only one edition can run at
+a time. Reworked keeps separate settings and is updated manually.
+
+Use **Menu > Open FX Chain** to edit a strip or bus. Compatible skins can open
+that chain or an individual VST editor directly. The general FX Host guide
+below also describes the regular edition's Stable and Beta update options,
+which do not apply to Reworked.
+
+Build this edition with the **Reworked | x64** configuration, or run
+`scripts/build-reworked.ps1` for the EXE, ZIP, installer and SHA-256 checksums.
+Publish only as a non-latest GitHub prerelease tagged `reworked-v<version>`.
+Do not use the regular release script or normal numeric tags for this edition.
 
 ![Elka VoiceMeeter FX Host - VST hosting, routing, delay, volume, and VBAN control](docs/images/fx-host-social-preview.jpg)
 

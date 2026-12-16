@@ -15,6 +15,7 @@ internal static class Program
     {
         StartHidden = !args.Contains("visible");
         StartMaximized = args.Contains("maximized");
+        if (args.Contains("--editions")) EditionChecks.Run();
         CheckRegistrationPolicy();
         var result = 0;
         var app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };

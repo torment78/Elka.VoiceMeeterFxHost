@@ -68,6 +68,10 @@ public partial class MainWindow
 
     private void RefreshEndpointPeakIndicators()
     {
+#if FXHOST_REWORKED
+        foreach (var window in _chains.Values)
+            foreach (var meter in window.Meters) meter.Indicator.Refresh();
+#endif
         foreach (var item in _endpointMeters) item.Indicator.Refresh();
         if (Interlocked.Exchange(ref _endpointPeakFailure, null) is { } failure)
             AppendLog($"Peak hold unavailable: {failure.Message}");

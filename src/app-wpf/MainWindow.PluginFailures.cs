@@ -69,6 +69,9 @@ public partial class MainWindow
 
     private void ShowPluginFailureState()
     {
+#if FXHOST_REWORKED
+        QueueChainRefresh();
+#endif
         // Touch existing visual properties only: no engine queries or canvas reconstruction.
         EngineStatus.SetFailure(_failedPluginNodes.Count == 0 ? null : $"{FailedPluginSummary()} - right-click and choose Reload");
         UpdateTrayFailureBadge();

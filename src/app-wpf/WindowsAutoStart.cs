@@ -5,7 +5,11 @@ namespace Elka.VoiceMeeterFxHost.App;
 internal static class WindowsAutoStart
 {
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+#if FXHOST_REWORKED
+    private const string RunValueName = "ElkaVoiceMeeterFxHostReworked";
+#else
     private const string RunValueName = "ElkaVoiceMeeterFxHost";
+#endif
 
     public static bool IsEnabled()
     {

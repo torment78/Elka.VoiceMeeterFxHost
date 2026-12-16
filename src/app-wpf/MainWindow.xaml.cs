@@ -225,6 +225,9 @@ public partial class MainWindow : Window
         NativeEngineClient.BeginSandboxLoad = choice => PluginProbeGuard.ShouldShowSandboxLoadProgress(choice, true)
             ? new SandboxLoadProgress() : null;
         InitializeComponent();
+#if FXHOST_REWORKED
+        Title = ProductTitle.Text = "Elka FX Host for Reworked";
+#endif
         InitializeTrayIcon();
 
         _saveTimer = new DispatcherTimer
@@ -338,7 +341,11 @@ public partial class MainWindow : Window
         InitializeEndpointMeters();
         StartStartupAudioEngineAfterConfiguredDelay(startupDelaySeconds);
         StartPluginStateAutosave();
+#if FXHOST_REWORKED
+        StartReworked();
+#else
         _ = CheckStartupUpdatesAsync();
+#endif
         if (_settings.FloatingPanel.Visible)
             Dispatcher.BeginInvoke(new Action(ShowFloatingPluginPanel));
     }
@@ -579,7 +586,7 @@ public partial class MainWindow : Window
         return !double.IsNaN(value) && !double.IsInfinity(value);
     }
 
-    private void ShutdownFromTray()
+    internal void ShutdownFromTray()
     {
         _shutdownWatchdog.Arm();
         if (_isShuttingDown) return;
@@ -1546,7 +1553,11 @@ public partial class MainWindow : Window
         close.Click += (_, _) => window.Close();
         AddMenuCell(modeActions, close, 0, 2);
         stack.Children.Add(modeActions);
+#if FXHOST_REWORKED
+        stack.Children.Add(CreateChainPicker(window));
+#else
         stack.Children.Add(CreateUpdateMenuSection(window));
+#endif
 
         var footer = CreateMenuColumns();
         footer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -4452,10 +4463,14 @@ private void RefreshEndpointButtonSelection()
         }
     }
 
-    private ContextMenu BuildEndpointContextMenu(CallbackMode mode, IoEndpoint endpoint, bool outputSide = false)
+    private ContextMenu BuildEndpointContextMenu(CallbackMode mode, IoEndpoint endpoint, bool outputSide = false,
+        int? monitorStream = null)
     {
         var menu = new ContextMenu();
-        menu.Items.Add(CreateNodeMenuItem("Signal Monitor", () => OpenSignalMonitor(mode, endpoint, outputSide)));
+#if FXHOST_REWORKED
+        if (monitorStream == null) menu.Items.Add(CreateNodeMenuItem("Open FX Chain", () => OpenChain(mode, endpoint)));
+#endif
+        menu.Items.Add(CreateNodeMenuItem("Signal Monitor", () => OpenSignalMonitor(mode, endpoint, outputSide, monitorStream)));
         var hotkeyTarget = EndpointHotkeyReference(mode, endpoint, outputSide);
         menu.Items.Add(CreateNodeMenuItem("Hotkey", () => ShowEditorHotkeys(this, selectedEndpoint: hotkeyTarget)));
         menu.Items.Add(CreateNodeMenuItem("Select Section", () => SelectCanvasEndpoint(mode, endpoint)));
@@ -6735,6 +6750,9 @@ private void RefreshEndpointButtonSelection()
 
     private void PopulatePluginList(IReadOnlyList<PluginChoice> plugins, bool logSummary = false)
     {
+#if FXHOST_REWORKED
+        _chainPlugins = plugins;
+#endif
         var search = PluginSearchTextBox.Text.Trim();
         var formatFilter = SanitizePluginFormatFilter(_settings.PluginFormatFilter);
         PluginListBox.Items.Clear();
@@ -7022,7 +7040,8 @@ private void RefreshEndpointButtonSelection()
     private async Task<PluginNodeSnapshot?> AddPluginNodeAsync(
         PluginChoice? choice,
         Point? canvasPoint = null,
-        PluginGroupSnapshot? targetGroup = null)
+        PluginGroupSnapshot? targetGroup = null,
+        CallbackMode? chainMode = null)
     {
         if (choice is null)
         {
@@ -7050,7 +7069,7 @@ private void RefreshEndpointButtonSelection()
         }
 
         var point = canvasPoint ?? _lastCanvasClick;
-        var mode = targetGroup?.Mode ?? CurrentVstCanvasNodeMode();
+        var mode = targetGroup?.Mode ?? chainMode ?? CurrentVstCanvasNodeMode();
         var x = Math.Max(300, (int)point.X);
         var y = Math.Max(80, (int)point.Y);
 
@@ -8362,6 +8381,9 @@ private void RefreshEndpointButtonSelection()
             return;
         }
         _canvasRebuildAfterDrag = false;
+#if FXHOST_REWORKED
+        QueueChainRefresh();
+#endif
         SyncEndpointPeakWatches();
         RefreshSignalMonitors();
         RefreshEditorHotkeys();
@@ -11284,7 +11306,11 @@ private void RefreshEndpointButtonSelection()
     {
         var source = _wireDragStart;
         ClearWirePreview();
+        ConnectCanvasPins(source, target);
+    }
 
+    private void ConnectCanvasPins(CanvasPinInfo? source, CanvasPinInfo target)
+    {
         if (source is null || PinPositionKey(source) == PinPositionKey(target))
         {
             return;
@@ -14054,6 +14080,9 @@ private void RefreshEndpointButtonSelection()
     {
         _shutdownWatchdog.Arm();
         _shutdownWatchdog.SetStage("stopping meters and diagnostics");
+#if FXHOST_REWORKED
+        StopReworked();
+#endif
         ClearPendingPluginRestores();
         StopEndpointMeters();
         StopEndpointPeakWatches();

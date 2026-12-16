@@ -52,6 +52,11 @@ public partial class MainWindow
         if (PluginBrowserBusy) { AppendLog(BusyPluginBrowserMessage()); return; }
         var members = SelectedCanvasGroupMembers();
         if (members.Count == 0 || _quickGroupIds.Count > 0) return;
+        CreateCanvasGroup(members);
+    }
+
+    private PluginGroupSnapshot? CreateCanvasGroup(List<PluginNodeSnapshot> members)
+    {
         var group = new PluginGroupSnapshot
         {
             Id = Guid.NewGuid().ToString("N"),
@@ -63,7 +68,7 @@ public partial class MainWindow
             OutputPins = Math.Clamp(members[^1].OutputPins, 1, 8)
         };
         if (!GroupNodesPreservingConnections(group, members,
-                appendChain: _settings.CanvasAutomaticRouting && !NodesHaveExistingRouting(members))) return;
+                appendChain: _settings.CanvasAutomaticRouting && !NodesHaveExistingRouting(members))) return null;
         ClearCanvasSelectionState();
         _selectedPluginGroupId = group.Id;
         RefreshEngineCallbackMode();
@@ -71,6 +76,7 @@ public partial class MainWindow
         RebuildRoutingCanvas();
         QueueSave();
         AppendLog($"Created VST group: {group.Name} ({members.Count} VSTs). Existing cables preserved.");
+        return group;
     }
 
     private ContextMenu BuildCanvasSelectionMenu()

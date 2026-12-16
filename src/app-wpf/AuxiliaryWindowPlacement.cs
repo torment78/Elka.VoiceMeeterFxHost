@@ -16,6 +16,16 @@ internal static class AuxiliaryWindowPlacement
 
     internal static void SetKey(Window window, string key) => window.SetValue(KeyProperty, key);
 
+#if FXHOST_REWORKED
+    // Chain windows have explicit dimensions before Show. Waiting for Loaded
+    // exposes their fallback position first, especially for linked chains.
+    internal static void PrepareChain(Window window, string key)
+    {
+        SetKey(window, key);
+        Track(window);
+    }
+#endif
+
     internal static void Install(string path)
     {
         _store = new WindowPlacementStore(path);
@@ -26,8 +36,13 @@ internal static class AuxiliaryWindowPlacement
 
     private static void OnLoaded(object sender, RoutedEventArgs e)
     {
-        if (sender is not Window window || !ReferenceEquals(e.OriginalSource, window) ||
-            window is MainWindow or FloatingPluginPanel or FloatingGroupDrawer || (bool)window.GetValue(TrackedProperty) || _store is not { } store) return;
+        if (sender is Window window && ReferenceEquals(e.OriginalSource, window)) Track(window);
+    }
+
+    private static void Track(Window window)
+    {
+        if (window is MainWindow or FloatingPluginPanel or FloatingGroupDrawer ||
+            (bool)window.GetValue(TrackedProperty) || _store is not { } store) return;
         window.SetValue(TrackedProperty, true);
         string key = (string?)window.GetValue(KeyProperty) ?? $"{window.GetType().FullName}:{window.Title}";
         store.Restore(window, key);

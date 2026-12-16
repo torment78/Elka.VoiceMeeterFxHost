@@ -40,6 +40,13 @@ Check(developmentUpdate.Stable is null && developmentUpdate.Beta?.Version.ToStri
 Check(Version("v0.8.1.1.0+hash").CompareTo(Version("0.8.1.1")) == 0, "metadata and trailing zero do not produce false updates");
 Check(Version("0.9.0.0").CompareTo(Version("0.8.1.1.100")) > 0, "new stable line follows long development versions");
 Check(!ReleaseVersion.TryParse("0.8.-1.1", out _) && !ReleaseVersion.TryParse("latest", out _), "invalid version tags rejected");
+var reworked = Release("0.8.4.0", true);
+reworked.Tag = "reworked-v0.8.4.0";
+reworked.Assets![0].Name = "ElkaFxHostReworkedSetup-v0.8.4.0.exe";
+reworked.Assets[0].Url = $"https://github.com/{Repository}/releases/download/{reworked.Tag}/{reworked.Assets[0].Name}";
+var separate = SelectUpdates([reworked], Version("0.8.3.0"));
+Check(!ReleaseVersion.TryParse(reworked.Tag, out _) && separate.Stable is null && separate.Beta is null &&
+    SelectRollbackVersions([reworked], Version("0.9.0.0")).Count == 0, "Reworked release stays out of Stable, Beta and rollback");
 var draft = Release("9.0.0"); draft.Draft = true;
 var missing = Release("8.0.0"); missing.Assets!.Clear();
 var malicious = Release("7.0.0"); malicious.Assets![0].Url = "https://example.com/installer.exe";

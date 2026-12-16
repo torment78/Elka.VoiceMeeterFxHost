@@ -199,6 +199,7 @@ public partial class MainWindow
         floatingPanel.Margin = new Thickness(0, 0, 0, 18);
         floatingPanel.Click += (_, _) => { ShowFloatingPluginPanel(); _floatingPluginPanel?.ShowPicker(); };
         root.Children.Add(floatingPanel);
+#if !FXHOST_REWORKED
         RollbackPanel? rollbackView = null;
         var rollback = CreateSaveManagerButton("Rollback");
         rollback.Margin = new Thickness(0, 0, 0, 18);
@@ -209,6 +210,8 @@ public partial class MainWindow
             await rollbackView.LoadVersionsAsync();
         };
         root.Children.Add(rollback);
+        window.Closed += (_, _) => rollbackView?.Dispose();
+#endif
         root.Children.Add(new TextBlock
         {
             Text = "ASIO Patch", Style = (Style)FindResource("MutedText"), Margin = new Thickness(0, 0, 0, 6)
@@ -221,7 +224,6 @@ public partial class MainWindow
         _redetectInsertAsioButton = redetect;
         UpdateInsertAsioRedetectAvailability();
         root.Children.Add(redetect);
-        window.Closed += (_, _) => rollbackView?.Dispose();
         var close = CreateSaveManagerButton("Close");
         close.HorizontalAlignment = HorizontalAlignment.Right;
         close.Click += (_, _) => window.Close();

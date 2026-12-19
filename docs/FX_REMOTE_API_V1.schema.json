@@ -1,0 +1,793 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FX Host Remote v1: one JSON message (not the transport frame)",
+  "type": "object",
+  "required": ["protocol","version","type","requestId"],
+  "properties": {
+    "protocol": {"const":"VMFX_REMOTE"},
+    "version": {"const":1},
+    "type": {"type":"string"},
+    "requestId": {"anyOf":[{"$ref":"#/$defs/requestId"},{"type":"null"}]},
+    "payload": {"type":"object"}
+  },
+  "$defs": {
+    "uuid": {"type":"string","format":"uuid","pattern":"^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"},
+    "token": {"type":"string","pattern":"^[A-F0-9]{64}$"},
+    "level": {"type":"number","minimum":0,"maximum":1},
+    "channel": {"type":"string","pattern":"^(strip\\.(hardware\\.[1-5]|virtual\\.(vaio|aux|vaio3))|bus\\.(hardware\\.a[1-5]|virtual\\.b[1-3]))$"},
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "fxChainList": {"type":"boolean"},
+        "pluginBypass": {"type":"boolean"},
+        "parameterControl": {"type":"boolean"},
+        "remoteEditor": {"type":"boolean"},
+        "presetManagement": {"type":"boolean"},
+        "chainReordering": {"const":false},
+        "pluginManagement": {"const":false}
+      },
+      "required": ["fxChainList","pluginBypass","parameterControl","remoteEditor","presetManagement","chainReordering","pluginManagement"]
+    },
+    "delta": {
+      "type": "object",
+      "properties": {"parameterId":{"type":"integer","minimum":0,"maximum":1000000},"normalized":{"$ref":"#/$defs/level"}},
+      "required": ["parameterId","normalized"]
+    },
+    "programs": {
+      "type": "object",
+      "properties": {
+        "names": {"type":"array","items":{"type":"string"},"maxItems":64},
+        "count": {"type":"integer","minimum":0,"maximum":2147483647},
+        "current": {"type":"integer","minimum":-1,"maximum":2147483647}
+      },
+      "required": ["names","count","current"]
+    },
+    "host": {
+      "type": "object",
+      "properties": {
+        "hostId": {"$ref":"#/$defs/uuid"},
+        "sessionId": {"$ref":"#/$defs/uuid"},
+        "hostName": {"type":"string"},
+        "hostVersion": {"type":"string"},
+        "address": {"type":"string","format":"ipv4"},
+        "controlPort": {"type":"integer","minimum":1,"maximum":65535},
+        "mixerType": {"enum":["Standard","Banana","Potato","Unknown"]},
+        "mixerReady": {"type":"boolean"},
+        "tls": {"const":true},
+        "certificateSha256": {"$ref":"#/$defs/token"},
+        "capabilities": {"$ref":"#/$defs/capabilities"}
+      },
+      "required": [
+        "hostId",
+        "sessionId",
+        "hostName",
+        "hostVersion",
+        "address",
+        "controlPort",
+        "mixerType",
+        "mixerReady",
+        "tls",
+        "certificateSha256",
+        "capabilities"
+      ]
+    },
+    "plugin": {
+      "type": "object",
+      "properties": {
+        "instanceId": {"$ref":"#/$defs/uuid"},
+        "channelId": {"$ref":"#/$defs/channel"},
+        "name": {"type":"string"},
+        "originalName": {"type":"string"},
+        "format": {"type":"string"},
+        "position": {"type":"integer","minimum":0,"maximum":2147483647},
+        "enabled": {"type":"boolean"},
+        "bypassed": {"type":"boolean"},
+        "failed": {"type":"boolean"},
+        "group": {"anyOf":[{"type":"string"},{"type":"null"}]},
+        "sidechainInputs": {"type":"integer","minimum":0,"maximum":2147483647},
+        "sidechainIn": {"type":"boolean"},
+        "sidechainOut": {"type":"boolean"},
+        "manufacturer": {"anyOf":[{"type":"string"},{"type":"null"}]},
+        "classId": {"anyOf":[{"type":"string"},{"type":"null"}]},
+        "hasEditor": {"anyOf":[{"type":"boolean"},{"type":"null"}]},
+        "hasParameters": {"anyOf":[{"type":"boolean"},{"type":"null"}]},
+        "latencySamples": {"anyOf":[{"type":"integer","minimum":0,"maximum":2147483647},{"type":"null"}]},
+        "presetName": {"anyOf":[{"type":"string"},{"type":"null"}]}
+      },
+      "required": [
+        "instanceId",
+        "channelId",
+        "name",
+        "originalName",
+        "format",
+        "position",
+        "enabled",
+        "bypassed",
+        "failed",
+        "group",
+        "sidechainInputs",
+        "sidechainIn",
+        "sidechainOut",
+        "manufacturer",
+        "classId",
+        "hasEditor",
+        "hasParameters",
+        "latencySamples",
+        "presetName"
+      ]
+    },
+    "parameter": {
+      "type": "object",
+      "properties": {
+        "parameterId": {"type":"integer","minimum":0,"maximum":1000000},
+        "name": {"type":"string"},
+        "unit": {"type":"string"},
+        "normalized": {"$ref":"#/$defs/level"},
+        "display": {"type":"string"},
+        "defaultNormalized": {"$ref":"#/$defs/level"},
+        "stepCount": {"type":"integer","minimum":0,"maximum":2147483647},
+        "automatable": {"type":"boolean"},
+        "readOnly": {"type":"boolean"}
+      },
+      "required": ["parameterId","name","unit","normalized","display","defaultNormalized","stepCount","automatable","readOnly"]
+    },
+    "requestId": {"type":"string","minLength":1,"maxLength":80,"pattern":"^[^\\u0000-\\u001F\\u007F-\\u009F]+$"}
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "type": {"const":"HOST_DISCOVER"},
+        "payload": {"type":"object","properties":{},"required":[],"additionalProperties":false},
+        "requestId": {"$ref":"#/$defs/requestId"}
+      }
+    },
+    {
+      "properties": {
+        "type": {"const":"HOST_INFO"},
+        "payload": {"oneOf":[{"type":"object","properties":{},"required":[],"additionalProperties":false},{"$ref":"#/$defs/host"}]},
+        "requestId": {"$ref":"#/$defs/requestId"}
+      }
+    },
+    {
+      "properties": {
+        "type": {"const":"HOST_AUTH"},
+        "payload": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "sessionId": {"$ref":"#/$defs/uuid"},
+                "pairingCode": {"type":"string","pattern":"^[A-F0-9]{32}$"},
+                "deviceName": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[^\\u0000-\\u001F\\u007F-\\u009F]+$"}
+              },
+              "required": ["sessionId","pairingCode","deviceName"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {"sessionId":{"$ref":"#/$defs/uuid"},"deviceId":{"$ref":"#/$defs/uuid"},"token":{"$ref":"#/$defs/token"}},
+              "required": ["sessionId","deviceId","token"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {"sessionId":{"$ref":"#/$defs/uuid"},"editorSessionId":{"$ref":"#/$defs/uuid"},"streamToken":{"$ref":"#/$defs/token"}},
+              "required": ["sessionId","editorSessionId","streamToken"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"HOST_SUBSCRIBE"},
+        "payload": {"type":"object","properties":{"sessionId":{"$ref":"#/$defs/uuid"}},"required":["sessionId"],"additionalProperties":false},
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"HOST_HEARTBEAT"},
+        "payload": {
+          "oneOf": [
+            {"type":"object","properties":{"sessionId":{"$ref":"#/$defs/uuid"}},"required":["sessionId"],"additionalProperties":false},
+            {
+              "type": "object",
+              "properties": {
+                "sessionId": {"$ref":"#/$defs/uuid"},
+                "revision": {"type":"integer","minimum":0,"maximum":9007199254740991},
+                "mixerReady": {"type":"boolean"}
+              },
+              "required": ["sessionId","revision","mixerReady"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"HOST_SHUTDOWN"},
+        "payload": {"type":"object","properties":{"sessionId":{"$ref":"#/$defs/uuid"}},"required":["sessionId"],"additionalProperties":false},
+        "requestId": {"type":"null"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_LIST"},
+        "payload": {
+          "type": "object",
+          "properties": {"sessionId":{"$ref":"#/$defs/uuid"},"channelId":{"$ref":"#/$defs/channel"}},
+          "required": ["sessionId"],
+          "additionalProperties": false
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_LIST_RESULT"},
+        "payload": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "revision": {"type":"integer","minimum":0,"maximum":9007199254740991},
+                "channels": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "channelId": {"$ref":"#/$defs/channel"},
+                      "name": {"type":"string"},
+                      "routingPosition": {"enum":["IN-IN","OUT-OUT"]},
+                      "channels": {"type":"integer","minimum":1,"maximum":32},
+                      "related": {"type":"array","items":{"$ref":"#/$defs/channel"}},
+                      "count": {"type":"integer","minimum":0,"maximum":2147483647}
+                    },
+                    "required": ["channelId","name","routingPosition","channels","related","count"]
+                  }
+                }
+              },
+              "required": ["revision","channels"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "revision": {"type":"integer","minimum":0,"maximum":9007199254740991},
+                "channelId": {"$ref":"#/$defs/channel"},
+                "name": {"type":"string"},
+                "routingPosition": {"enum":["IN-IN","OUT-OUT"]},
+                "channels": {"type":"integer","minimum":1,"maximum":32},
+                "related": {"type":"array","items":{"$ref":"#/$defs/channel"}},
+                "plugins": {"type":"array","items":{"$ref":"#/$defs/plugin"}}
+              },
+              "required": ["revision","channelId","name","routingPosition","channels","related","plugins"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_CHAIN_CHANGED"},
+        "payload": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {"channelId":{"$ref":"#/$defs/channel"},"revision":{"type":"integer","minimum":0,"maximum":9007199254740991}},
+              "required": ["channelId","revision"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {"revision":{"type":"integer","minimum":0,"maximum":9007199254740991},"resync":{"const":true}},
+              "required": ["revision","resync"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "requestId": {"type":"null"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_PLUGIN_REMOVED"},
+        "payload": {
+          "type": "object",
+          "properties": {
+            "channelId": {"$ref":"#/$defs/channel"},
+            "revision": {"type":"integer","minimum":0,"maximum":9007199254740991},
+            "instanceId": {"$ref":"#/$defs/uuid"}
+          },
+          "required": ["channelId","revision","instanceId"],
+          "additionalProperties": false
+        },
+        "requestId": {"type":"null"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_PLUGIN_ADDED"},
+        "payload": {
+          "type": "object",
+          "properties": {
+            "channelId": {"$ref":"#/$defs/channel"},
+            "revision": {"type":"integer","minimum":0,"maximum":9007199254740991},
+            "plugin": {"$ref":"#/$defs/plugin"}
+          },
+          "required": ["channelId","revision","plugin"],
+          "additionalProperties": false
+        },
+        "requestId": {"type":"null"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_PLUGIN_STATE_CHANGED"},
+        "payload": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "channelId": {"$ref":"#/$defs/channel"},
+                "revision": {"type":"integer","minimum":0,"maximum":9007199254740991},
+                "plugin": {"$ref":"#/$defs/plugin"}
+              },
+              "required": ["channelId","revision","plugin"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "instanceId": {"$ref":"#/$defs/uuid"},
+                "revision": {"type":"integer","minimum":0,"maximum":9007199254740991},
+                "program": {"type":"integer","minimum":0,"maximum":1000000}
+              },
+              "required": ["instanceId","revision","program"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "requestId": {"type":"null"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_BYPASS"},
+        "payload": {
+          "type": "object",
+          "properties": {"sessionId":{"$ref":"#/$defs/uuid"},"instanceId":{"$ref":"#/$defs/uuid"},"bypassed":{"type":"boolean"}},
+          "required": ["sessionId","instanceId","bypassed"],
+          "additionalProperties": false
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_GET_PARAMETERS"},
+        "payload": {
+          "type": "object",
+          "properties": {
+            "sessionId": {"$ref":"#/$defs/uuid"},
+            "instanceId": {"$ref":"#/$defs/uuid"},
+            "offset": {"type":"integer","minimum":0,"maximum":1000000},
+            "watch": {"type":"boolean"}
+          },
+          "required": ["sessionId","instanceId"],
+          "additionalProperties": false
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_PARAMETERS_RESULT"},
+        "payload": {
+          "type": "object",
+          "properties": {
+            "instanceId": {"$ref":"#/$defs/uuid"},
+            "offset": {"type":"integer","minimum":0,"maximum":1000000},
+            "count": {"type":"integer","minimum":0,"maximum":2147483647},
+            "parameters": {"type":"array","items":{"$ref":"#/$defs/parameter"},"maxItems":64}
+          },
+          "required": ["instanceId","offset","count","parameters"],
+          "additionalProperties": false
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_BEGIN_EDIT"},
+        "payload": {
+          "type": "object",
+          "properties": {
+            "sessionId": {"$ref":"#/$defs/uuid"},
+            "instanceId": {"$ref":"#/$defs/uuid"},
+            "parameterId": {"type":"integer","minimum":0,"maximum":1000000}
+          },
+          "required": ["sessionId","instanceId","parameterId"],
+          "additionalProperties": false
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_END_EDIT"},
+        "payload": {
+          "type": "object",
+          "properties": {
+            "sessionId": {"$ref":"#/$defs/uuid"},
+            "instanceId": {"$ref":"#/$defs/uuid"},
+            "parameterId": {"type":"integer","minimum":0,"maximum":1000000}
+          },
+          "required": ["sessionId","instanceId","parameterId"],
+          "additionalProperties": false
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_SET_PARAMETER"},
+        "payload": {
+          "type": "object",
+          "properties": {
+            "sessionId": {"$ref":"#/$defs/uuid"},
+            "instanceId": {"$ref":"#/$defs/uuid"},
+            "parameterId": {"type":"integer","minimum":0,"maximum":1000000},
+            "normalized": {"$ref":"#/$defs/level"}
+          },
+          "required": ["sessionId","instanceId","parameterId","normalized"],
+          "additionalProperties": false
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_PARAMETER_CHANGED"},
+        "payload": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "instanceId": {"$ref":"#/$defs/uuid"},
+                "parameterId": {"type":"integer","minimum":0,"maximum":1000000},
+                "normalized": {"$ref":"#/$defs/level"}
+              },
+              "required": ["instanceId","parameterId","normalized"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {"instanceId":{"$ref":"#/$defs/uuid"},"changes":{"type":"array","items":{"$ref":"#/$defs/delta"},"maxItems":64}},
+              "required": ["instanceId","changes"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {"instanceId":{"$ref":"#/$defs/uuid"},"offset":{"type":"integer","minimum":0,"maximum":1000000},"resync":{"const":true}},
+              "required": ["instanceId","offset","resync"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "requestId": {"type":"null"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_GET_PRESETS"},
+        "payload": {
+          "type": "object",
+          "properties": {"sessionId":{"$ref":"#/$defs/uuid"},"instanceId":{"$ref":"#/$defs/uuid"},"offset":{"type":"integer","minimum":0,"maximum":1000000}},
+          "required": ["sessionId","instanceId"],
+          "additionalProperties": false
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_SET_PRESET"},
+        "payload": {
+          "type": "object",
+          "properties": {"sessionId":{"$ref":"#/$defs/uuid"},"instanceId":{"$ref":"#/$defs/uuid"},"program":{"type":"integer","minimum":0,"maximum":1000000}},
+          "required": ["sessionId","instanceId","program"],
+          "additionalProperties": false
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_PRESETS_RESULT"},
+        "payload": {
+          "type": "object",
+          "properties": {"instanceId":{"$ref":"#/$defs/uuid"},"offset":{"type":"integer","minimum":0,"maximum":1000000},"programs":{"$ref":"#/$defs/programs"}},
+          "required": ["instanceId","offset","programs"],
+          "additionalProperties": false
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_OPEN_EDITOR"},
+        "payload": {
+          "type": "object",
+          "properties": {
+            "sessionId": {"$ref":"#/$defs/uuid"},
+            "instanceId": {"$ref":"#/$defs/uuid"},
+            "supportedTransports": {"type":"array","items":{"type":"string"},"maxItems":16,"contains":{"enum":["JPEG_TLS","H264_TLS"]}},
+            "preferredFps": {"type":"integer","minimum":1,"maximum":60}
+          },
+          "required": ["sessionId","instanceId","supportedTransports"],
+          "additionalProperties": false
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_EDITOR_READY"},
+        "payload": {
+          "type": "object",
+          "properties": {
+            "instanceId": {"$ref":"#/$defs/uuid"},
+            "editorSessionId": {"$ref":"#/$defs/uuid"},
+            "width": {"type":"integer","minimum":1,"maximum":4096},
+            "height": {"type":"integer","minimum":1,"maximum":4096},
+            "transport": {"enum":["JPEG_TLS","H264_TLS"]},
+            "fps": {"type":"integer","minimum":1,"maximum":60},
+            "streamPort": {"type":"integer","minimum":1,"maximum":65535},
+            "streamToken": {"$ref":"#/$defs/token"}
+          },
+          "required": ["instanceId","editorSessionId","width","height","transport","fps","streamPort","streamToken"],
+          "additionalProperties": false
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_EDITOR_RESIZED"},
+        "payload": {
+          "type": "object",
+          "properties": {
+            "editorSessionId": {"$ref":"#/$defs/uuid"},
+            "width": {"type":"integer","minimum":1,"maximum":4096},
+            "height": {"type":"integer","minimum":1,"maximum":4096}
+          },
+          "required": ["editorSessionId","width","height"],
+          "additionalProperties": false
+        },
+        "requestId": {"type":"null"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_CLOSE_EDITOR"},
+        "payload": {
+          "type": "object",
+          "properties": {"sessionId":{"$ref":"#/$defs/uuid"},"editorSessionId":{"$ref":"#/$defs/uuid"}},
+          "required": ["sessionId","editorSessionId"],
+          "additionalProperties": false
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_EDITOR_CLOSED"},
+        "payload": {"type":"object","properties":{"editorSessionId":{"$ref":"#/$defs/uuid"}},"required":["editorSessionId"],"additionalProperties":false}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_EDITOR_INPUT"},
+        "payload": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "sessionId": {"$ref":"#/$defs/uuid"},
+                "editorSessionId": {"$ref":"#/$defs/uuid"},
+                "sequence": {"type":"integer","minimum":1,"maximum":2147483647},
+                "x": {"$ref":"#/$defs/level"},
+                "y": {"$ref":"#/$defs/level"},
+                "action": {"enum":["pointerDown","pointerUp","click","doubleClick"]},
+                "button": {"enum":["left","right"]}
+              },
+              "required": ["sessionId","editorSessionId","sequence","x","y","action","button"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "sessionId": {"$ref":"#/$defs/uuid"},
+                "editorSessionId": {"$ref":"#/$defs/uuid"},
+                "sequence": {"type":"integer","minimum":1,"maximum":2147483647},
+                "x": {"$ref":"#/$defs/level"},
+                "y": {"$ref":"#/$defs/level"},
+                "action": {"enum":["pointerMove"]}
+              },
+              "required": ["sessionId","editorSessionId","sequence","x","y","action"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "sessionId": {"$ref":"#/$defs/uuid"},
+                "editorSessionId": {"$ref":"#/$defs/uuid"},
+                "sequence": {"type":"integer","minimum":1,"maximum":2147483647},
+                "x": {"$ref":"#/$defs/level"},
+                "y": {"$ref":"#/$defs/level"},
+                "action": {"enum":["wheel"]},
+                "delta": {"type":"integer","minimum":-1200,"maximum":1200}
+              },
+              "required": ["sessionId","editorSessionId","sequence","x","y","action","delta"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "sessionId": {"$ref":"#/$defs/uuid"},
+                "editorSessionId": {"$ref":"#/$defs/uuid"},
+                "sequence": {"type":"integer","minimum":1,"maximum":2147483647},
+                "action": {"enum":["keyDown","keyUp"]},
+                "key": {"type":"string","pattern":"^(Shift|Control|Enter|Escape|Backspace|Space|Left|Right|Up|Down|Delete|[A-Z0-9])$"}
+              },
+              "required": ["sessionId","editorSessionId","sequence","action","key"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"ACK"},
+        "payload": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "sessionId": {"$ref":"#/$defs/uuid"},
+                "deviceId": {"$ref":"#/$defs/uuid"},
+                "token": {"anyOf":[{"$ref":"#/$defs/token"},{"type":"null"}]},
+                "host": {"$ref":"#/$defs/host"}
+              },
+              "required": ["sessionId","deviceId","token","host"],
+              "additionalProperties": false
+            },
+            {"type":"object","properties":{"sessionId":{"$ref":"#/$defs/uuid"}},"required":["sessionId"],"additionalProperties":false},
+            {
+              "type": "object",
+              "properties": {"revision":{"type":"integer","minimum":0,"maximum":9007199254740991}},
+              "required": ["revision"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "instanceId": {"$ref":"#/$defs/uuid"},
+                "bypassed": {"type":"boolean"},
+                "revision": {"type":"integer","minimum":0,"maximum":9007199254740991}
+              },
+              "required": ["instanceId","bypassed","revision"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {"instanceId":{"$ref":"#/$defs/uuid"},"parameterId":{"type":"integer","minimum":0,"maximum":1000000}},
+              "required": ["instanceId","parameterId"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "instanceId": {"$ref":"#/$defs/uuid"},
+                "parameterId": {"type":"integer","minimum":0,"maximum":1000000},
+                "normalized": {"$ref":"#/$defs/level"}
+              },
+              "required": ["instanceId","parameterId","normalized"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {"instanceId":{"$ref":"#/$defs/uuid"},"offset":{"type":"integer","minimum":0,"maximum":1000000},"programs":{"$ref":"#/$defs/programs"}},
+              "required": ["instanceId","offset","programs"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {"instanceId":{"$ref":"#/$defs/uuid"},"pendingApproval":{"const":true}},
+              "required": ["instanceId","pendingApproval"],
+              "additionalProperties": false
+            },
+            {"type":"object","properties":{"editorSessionId":{"$ref":"#/$defs/uuid"}},"required":["editorSessionId"],"additionalProperties":false},
+            {
+              "type": "object",
+              "properties": {"editorSessionId":{"$ref":"#/$defs/uuid"},"sequence":{"type":"integer","minimum":1,"maximum":2147483647}},
+              "required": ["editorSessionId","sequence"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "requestId": {"$ref":"#/$defs/requestId"}
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"FX_EDITOR_ERROR"},
+        "payload": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {"instanceId":{"$ref":"#/$defs/uuid"},"code":{"type":"string"},"message":{"type":"string"}},
+              "required": ["instanceId","code","message"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {"editorSessionId":{"$ref":"#/$defs/uuid"},"code":{"type":"string"},"message":{"type":"string"}},
+              "required": ["editorSessionId","code","message"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": ["payload"]
+    },
+    {
+      "properties": {
+        "type": {"const":"ERROR"},
+        "payload": {
+          "type": "object",
+          "properties": {"code":{"type":"string"},"message":{"type":"string"}},
+          "required": ["code","message"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["payload"]
+    }
+  ]
+}

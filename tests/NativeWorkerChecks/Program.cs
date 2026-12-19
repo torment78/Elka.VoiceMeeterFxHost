@@ -39,6 +39,26 @@ try
                 $"Capture {command}: preset data only exists for VST3");
         }
         Check(client.Command(9).Length > 0, "Parameter info");
+        if (args.Contains("--reworked"))
+        {
+            JsonElement Control(string command) => JsonSerializer.Deserialize<JsonElement>(client.Command(12, command));
+            var details = Control("info 0");
+            Check(details.GetProperty("hasParameters").GetBoolean(), "Remote parameter capability");
+            var list = Control("list 0");
+            var parameter = list.GetProperty("parameters")[0];
+            Check(parameter.GetProperty("parameterId").GetInt32() == 0, "Remote parameter address");
+            Check(Control("values 0").GetProperty("count").GetInt32() == list.GetProperty("count").GetInt32(), "Watch count");
+            if (!vendor)
+            {
+                Control("begin 0");
+                Control("drag 0 0.625");
+                Control("end 0");
+                Check(client.Audio(0.625f), "Remote gesture reached the isolated VST");
+                Control("set 0 0.5");
+                Check(client.Audio(0.5f), "Remote single edit");
+            }
+            Console.WriteLine($"Remote control verified, {list.GetProperty("count")} parameters, {details.GetProperty("manufacturer")}");
+        }
         client.Measure(baseline, plugin, "before-editor");
         if (!vendor)
         {
@@ -64,8 +84,27 @@ try
         }
         for (int i = 0; i < 3; ++i)
         {
-            client.Command(2, "Elka native helper test");
+            if (args.Contains("--parked"))
+            {
+                var opened = JsonSerializer.Deserialize<JsonElement>(client.Command(12, "open 1 Elka remote test"));
+                Check(opened.GetProperty("created").GetBoolean() && opened.GetProperty("parked").GetBoolean(),
+                    "Remote editor opens off-screen");
+                var again = JsonSerializer.Deserialize<JsonElement>(client.Command(12, "open 1 Elka remote test"));
+                Check(!again.GetProperty("created").GetBoolean() && again.GetProperty("handle").GetInt64() ==
+                    opened.GetProperty("handle").GetInt64(), "Sharing reuses the existing editor");
+            }
+            else client.Command(2, "Elka native helper test");
             Thread.Sleep(250);
+            if (args.Contains("--reworked"))
+            {
+                var window = JsonSerializer.Deserialize<JsonElement>(client.Command(12, "window 0"));
+                Check(window.GetProperty("processId").GetInt32() == client.Process.Id &&
+                    window.GetProperty("handle").GetInt64() != 0, "Reworked instance-specific editor identity");
+#if FXHOST_REWORKED
+                if (i == 0 && args.Contains("--stream"))
+                    StreamChecks.Run(worker, window, client, !vendor, args.Contains("--60fps") ? 60 : 30).GetAwaiter().GetResult();
+#endif
+            }
             if (!baseline && !vendor) Check(Windows.DialogHasOwner(client.Process.Id), "Plugin popup has hidden top-level owner");
             client.Command(11);
             Check(client.Audio(vendor ? null : 0.5f), "Audio resumes after editor close");

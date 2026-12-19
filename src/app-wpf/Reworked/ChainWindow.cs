@@ -9,9 +9,15 @@ using Path = System.Windows.Shapes.Path;
 
 namespace Elka.VoiceMeeterFxHost.App;
 
+internal interface IChainLayout
+{
+    Dictionary<string, Point> CapturePositions();
+    void RestorePositions(IReadOnlyDictionary<string, Point> positions);
+}
+
 public partial class MainWindow
 {
-    private sealed partial class ChainWindow : Window
+    private sealed partial class ChainWindow : Window, IChainLayout
     {
         private const string Send = "send", Return = "return";
         private readonly MainWindow _host;
@@ -36,6 +42,28 @@ public partial class MainWindow
         private bool Busy => _host.PluginBrowserBusy || _host._isShuttingDown;
         private bool Patched => _host.IsInputPatchBypassEndpoint(Endpoint.Mode, Endpoint.Endpoint, out _);
         private int Stream => Endpoint.Mode == CallbackMode.Output ? 1 : 0;
+
+        Dictionary<string, Point> IChainLayout.CapturePositions() =>
+            _positions.Where(p => _cards.ContainsKey(p.Key)).ToDictionary();
+
+        void IChainLayout.RestorePositions(IReadOnlyDictionary<string, Point> positions)
+        {
+            // Restore visual positions only. Membership and cable order come from the live graph.
+            _positions.Clear();
+            foreach (var (id, point) in positions)
+            {
+                if (id == Send || !(point.X is >= 0 and <= 100000 && point.Y is >= 0 and <= 100000)) continue;
+                if (!_cards.ContainsKey(id))
+                {
+                    // A VST can have been placed here before the user wired it.
+                    var mode = _graph.Nodes.GetValueOrDefault(id)?.Mode ?? _graph.Groups.GetValueOrDefault(id)?.Mode;
+                    if (mode != Endpoint.Mode || _graph.Card(id) != id || _graph.Owners(id).Any()) continue;
+                    _staged.Add(id);
+                }
+                _positions[id] = point;
+            }
+            Refresh(_graph);
+        }
 
         internal ChainWindow(MainWindow host, ChainEndpoint endpoint)
         {
@@ -209,7 +237,7 @@ public partial class MainWindow
         {
             EndGesture();
             _graph = graph;
-            // Keep a cut chain editable until the user closes the window. Do not retain
+            // Keep a cut chain editable in this window. Do not retain
             // a slot that has been recycled, grouped or moved to an unrelated strip.
             _staged.RemoveWhere(id => (!graph.Nodes.ContainsKey(id) && !graph.Groups.ContainsKey(id))
                 || graph.Card(id) != id || (graph.Owners(id).Any() && !graph.Owners(id).Contains(Endpoint.Id)));
@@ -302,12 +330,14 @@ public partial class MainWindow
             if (items.Count + _selectedWires.Count > 0)
                 menu.Items.Add(_host.CreateNodeMenuItem("Delete Selection", () => Delete(false)));
             menu.Items.Add(_host.CreateNodeMenuItem("Add VST", () => ChoosePlugin(_canvas)));
-            menu.Items.Add(_host.CreateNodeMenuItem("Arrange Chain", () =>
-            {
-                _positions.Clear();
-                Refresh(_graph);
-            }));
+            menu.Items.Add(_host.CreateNodeMenuItem("Arrange Chain", ArrangeChain));
             menu.IsOpen = true;
+        }
+
+        private void ArrangeChain()
+        {
+            _positions.Clear();
+            Refresh(_graph);
         }
     }
 }

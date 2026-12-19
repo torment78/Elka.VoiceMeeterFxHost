@@ -73,6 +73,16 @@ add_executable(Elka.PluginWorker WIN32
     src/plugins/PluginHostLayer.cpp
 )
 
+option(ELKA_REWORKED_REMOTE "Enable the Reworked edition control bridge" OFF)
+if (ELKA_REWORKED_REMOTE)
+    target_sources(ElkaVoiceMeeterFxHost.Native PRIVATE src/native_api/RemoteEditorCapture.cpp src/native_api/RemoteEditorH264.cpp)
+    target_link_libraries(ElkaVoiceMeeterFxHost.Native PRIVATE windowsapp d3d11 dwmapi comctl32 mfplat mfuuid strmiids delayimp)
+    target_link_options(ElkaVoiceMeeterFxHost.Native PRIVATE /DELAYLOAD:mfplat.dll)
+    target_link_libraries(Elka.PluginWorker PRIVATE comctl32 dwmapi)
+    target_compile_definitions(ElkaVoiceMeeterFxHost.Native PRIVATE ELKA_REWORKED_REMOTE=1)
+    target_compile_definitions(Elka.PluginWorker PRIVATE ELKA_REWORKED_REMOTE=1)
+endif()
+
 foreach(target IN ITEMS ElkaVoiceMeeterFxHost.Native ElkaVoiceMeeterFxHost.RealtimeCore Elka.PluginWorker)
     target_include_directories(${target} PRIVATE
         src
@@ -208,3 +218,7 @@ target_link_libraries(InsertAsioChecks PRIVATE juce::juce_audio_devices Avrt)
 add_library(NativeWorkerProbeVst MODULE EXCLUDE_FROM_ALL tests/NativeWorkerChecks/ProbeVst.cpp)
 target_include_directories(NativeWorkerProbeVst PRIVATE "${ELKA_VST2_SDK_PATH}")
 target_link_libraries(NativeWorkerProbeVst PRIVATE User32)
+if (ELKA_REWORKED_REMOTE)
+    target_link_libraries(NativeWorkerProbeVst PRIVATE comctl32)
+    target_compile_definitions(NativeWorkerProbeVst PRIVATE ELKA_REWORKED_REMOTE=1)
+endif()

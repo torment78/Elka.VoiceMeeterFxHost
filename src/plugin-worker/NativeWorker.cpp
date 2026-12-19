@@ -327,6 +327,12 @@ private:
             case SandboxCommandGetPreset: value = workerPluginPresetBase64(plugin, error); capture = true; break;
             case SandboxCommandGetParameters: value = workerPluginParameterStateBase64(plugin, error); capture = true; break;
             case SandboxCommandGetParameterInfo: value = workerPluginParameterInfo(plugin, error); capture = true; break;
+#ifdef ELKA_REWORKED_REMOTE
+            case SandboxCommandRemoteControl:
+                value = workerRemoteControl(plugin, {text, static_cast<size_t>(bytes)}, error);
+                capture = true;
+                break;
+#endif
             case SandboxCommandSetState: ok = setWorkerPluginStateBase64(plugin, {text, static_cast<size_t>(bytes)}, error); break;
             case SandboxCommandSetPreset: ok = setWorkerPluginPresetBase64(plugin, {text, static_cast<size_t>(bytes)}, error); break;
             case SandboxCommandSetParameters: ok = setWorkerPluginParameterStateBase64(plugin, {text, static_cast<size_t>(bytes)}, error); break;

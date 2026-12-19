@@ -1,4 +1,7 @@
 #include <windows.h>
+#ifdef ELKA_REWORKED_REMOTE
+#include <commctrl.h>
+#endif
 #include <pluginterfaces/vst2.x/aeffectx.h>
 #include <algorithm>
 #include <atomic>
@@ -7,6 +10,46 @@
 
 namespace
 {
+#ifdef ELKA_REWORKED_REMOTE
+// Simulate Windows sending the real PC pointer's events mid-tablet gesture.
+LRESULT CALLBACK testDrag(HWND hwnd, UINT message, WPARAM keys, LPARAM point, UINT_PTR id, DWORD_PTR)
+{
+    const auto mark = reinterpret_cast<HANDLE>(1);
+    if (message == WM_LBUTTONDOWN)
+    {
+        SetPropW(hwnd, L"Elka.Test.Down", mark);
+        SendMessageW(hwnd, WM_MOUSELEAVE, 0, 0);
+        SendMessageW(hwnd, WM_MOUSEMOVE, 0, 0);
+        Sleep(120); // Simulate a vendor loading UI resources on first touch.
+        return 0;
+    }
+    if (message == WM_LBUTTONUP)
+    {
+        RemovePropW(hwnd, L"Elka.Test.Down");
+        SendMessageW(hwnd, WM_MOUSELEAVE, 0, 0);
+        return 0;
+    }
+    if (GetPropW(hwnd, L"Elka.Test.Down") && (message == WM_MOUSELEAVE || message == WM_MOUSEMOVE))
+    {
+        if (message == WM_MOUSEMOVE && (keys & MK_LBUTTON))
+        {
+            auto count = reinterpret_cast<UINT_PTR>(GetPropW(hwnd, L"Elka.Test.Drag"));
+            SetPropW(hwnd, L"Elka.Test.Drag", reinterpret_cast<HANDLE>(count + 1));
+            SetPropW(hwnd, L"Elka.Test.X", reinterpret_cast<HANDLE>(static_cast<UINT_PTR>(LOWORD(point))));
+        }
+        else SetPropW(hwnd, L"Elka.Test.Jump", mark);
+    }
+    else if (message == WM_MOUSELEAVE)
+        SetPropW(hwnd, L"Elka.Test.End", mark);
+    if (message == WM_NCDESTROY)
+    {
+        for (const auto key : { L"Elka.Test.Down", L"Elka.Test.Jump", L"Elka.Test.Drag", L"Elka.Test.End", L"Elka.Test.X" })
+            RemovePropW(hwnd, key);
+        RemoveWindowSubclass(hwnd, testDrag, id);
+    }
+    return DefSubclassProc(hwnd, message, keys, point);
+}
+#endif
 struct Probe
 {
     AEffect effect {};
@@ -28,6 +71,7 @@ VstIntPtr VSTCALLBACK dispatch(AEffect* effect, VstInt32 opcode, VstInt32, VstIn
     {
         case effClose: delete &self; return 1;
         case effGetVstVersion: return 2400;
+        case effCanBeAutomated: return 1;
         case effGetPlugCategory: return kPlugCategEffect;
         case effGetEffectName: std::strcpy(static_cast<char*>(data), "Native worker probe"); return 1;
         case effGetProductString: std::strcpy(static_cast<char*>(data), "Native worker probe"); return 1;
@@ -56,6 +100,9 @@ VstIntPtr VSTCALLBACK dispatch(AEffect* effect, VstInt32 opcode, VstInt32, VstIn
         case effEditOpen:
             self.editor = CreateWindowExW(0, L"STATIC", L"Synthetic plugin editor", WS_CHILD | WS_VISIBLE,
                 0, 0, 260, 120, static_cast<HWND>(data), nullptr, GetModuleHandleW(nullptr), nullptr);
+           #ifdef ELKA_REWORKED_REMOTE
+            SetWindowSubclass(self.editor, testDrag, 1, 0);
+           #endif
             // Exercise the same unowned top-level dialog path used by activation windows.
             self.dialog = CreateWindowExW(WS_EX_TOOLWINDOW, L"STATIC", L"Elka test plugin dialog", WS_OVERLAPPED | WS_VISIBLE,
                 20, 20, 160, 60, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);

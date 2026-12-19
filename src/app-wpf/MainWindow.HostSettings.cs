@@ -199,7 +199,12 @@ public partial class MainWindow
         floatingPanel.Margin = new Thickness(0, 0, 0, 18);
         floatingPanel.Click += (_, _) => { ShowFloatingPluginPanel(); _floatingPluginPanel?.ShowPicker(); };
         root.Children.Add(floatingPanel);
-#if !FXHOST_REWORKED
+#if FXHOST_REWORKED
+        var remote = CreateSaveManagerButton("Remote API");
+        remote.Margin = new Thickness(0, 0, 0, 18);
+        remote.Click += (_, _) => ShowRemoteSettings(window);
+        root.Children.Add(remote);
+#else
         RollbackPanel? rollbackView = null;
         var rollback = CreateSaveManagerButton("Rollback");
         rollback.Margin = new Thickness(0, 0, 0, 18);

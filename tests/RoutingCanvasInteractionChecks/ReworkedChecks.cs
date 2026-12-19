@@ -20,6 +20,8 @@ public partial class MainWindow
     {
         var initial = _interactionChecks;
         var nativeBefore = CanvasInteractionChecks.NativeAudioAttempts;
+        var placementFile = Path.Combine(AppContext.BaseDirectory, "placements", Guid.NewGuid().ToString("N"), "windows.json");
+        AuxiliaryWindowPlacement.Install(placementFile);
         var mic = VoicemeeterIoLayout.GetEndpoints(CallbackMode.Input, _kind)[0];
         var aux = VoicemeeterIoLayout.GetEndpoints(CallbackMode.Input, _kind)[6];
         var bus = VoicemeeterIoLayout.GetEndpoints(CallbackMode.Output, _kind)[0];
@@ -42,6 +44,7 @@ public partial class MainWindow
             ConnectQuickOrderedPins(source, new CanvasPinInfo { Kind = PinNodeInput, Mode = comp.Mode, Node = comp, Pin = pin });
         }
         var graph = new ReworkedGraph(_kind, _settings);
+        CheckRemoteChains(graph, gate, eq);
         Assert(graph.Endpoints.Count == 16, "All Potato strips and buses");
         Assert(graph.Members("strip:0").SequenceEqual([ReworkedGraph.Key(gate), ReworkedGraph.Key(eq)]), "Cable order, not slot or insertion order");
         Assert(graph.Members("strip:6").SequenceEqual([ReworkedGraph.Key(comp)]), "Sidechain sender excluded");
@@ -55,6 +58,30 @@ public partial class MainWindow
         var second = _chains["strip:6"];
         first.VerifyView(4, 2, "mic");
         second.VerifyView(3, 2, "aux");
+        var mainLayout = _settings.PluginNodes.Select(n => (n.X, n.Y)).ToList();
+        var chainBefore = _settings.CanvasConnections.ToList();
+        var eqId = ReworkedGraph.Key(eq);
+        var layout = first.VerifyCompactLayout(eqId);
+        first.Close();
+        AuxiliaryWindowPlacement.Install(placementFile);
+        OpenChain("strip:0", false);
+        first = _chains["strip:0"];
+        first.VerifyRestoredLayout(layout, eqId);
+        var pending = new PluginNodeSnapshot { Slot = 12, Name = "Unwired" };
+        _settings.PluginNodes.Add(pending);
+        first.StageForTest(pending);
+        var stagedId = ReworkedGraph.Key(pending);
+        var staged = ((IChainLayout)first).CapturePositions()[stagedId];
+        first.Close();
+        AuxiliaryWindowPlacement.Install(placementFile);
+        OpenChain("strip:0", false);
+        first = _chains["strip:0"];
+        Assert(((IChainLayout)first).CapturePositions()[stagedId] == staged, "Unwired VST stays in its original strip window");
+        _settings.PluginNodes.Remove(pending);
+        first.Refresh(graph);
+        Assert(!((IChainLayout)first).CapturePositions().ContainsKey(stagedId), "Removed VST no longer staged");
+        Assert(mainLayout.SequenceEqual(_settings.PluginNodes.Select(n => (n.X, n.Y))) &&
+            chainBefore.SequenceEqual(_settings.CanvasConnections), "Chain positions never change the main diagram or graph");
         first.VerifyPluginPicker();
         _endpointPeakSource = new MeterTestSource();
         InitializeEndpointMeters();
@@ -149,6 +176,48 @@ public partial class MainWindow
 
     private sealed partial class ChainWindow
     {
+        internal void StageForTest(PluginNodeSnapshot pending)
+        {
+            Stage(pending, new Point(390, 280));
+            Refresh(new ReworkedGraph(_host._kind, _host._settings));
+        }
+
+        private void DragTo(string id, Point point)
+        {
+            _dragging[id] = Bounds(_cards[id]).Location;
+            MoveCards(point - _dragging[id]);
+            _dragging.Clear();
+        }
+
+        internal Dictionary<string, Point> VerifyCompactLayout(string id)
+        {
+            var before = Bounds(_cards[Return]);
+            DragTo(Return, before.Location);
+            _host.Assert(!_positions.ContainsKey(Return), "Click does not pin the output");
+            DragTo(id, new Point(205, 178));
+            _host.Assert(Bounds(_cards[Return]).Left < before.Left, "Wrapping a VST pulls the output back");
+            DragTo(Return, new Point(184, 178));
+            _host.Assert(!Bounds(_cards[Return]).IntersectsWith(Bounds(_cards[id])), "Output clears second row");
+            DragTo(Return, new Point(423, 170));
+            DragTo(id, new Point(197, 164));
+            Width += 60;
+            UpdateLayout();
+            _host.Assert(Bounds(_cards[Return]).Location == new Point(423, 170), "Manual output stays put on resize");
+            return ((IChainLayout)this).CapturePositions();
+        }
+
+        internal void VerifyRestoredLayout(Dictionary<string, Point> expected, string id)
+        {
+            UpdateLayout();
+            _host.Assert(expected.Count == 3 && expected.All(p => Bounds(_cards[p.Key]).Location == p.Value),
+                "Second row and manual output survive closing and reading the placement file again");
+            _host.Assert(Bounds(_cards[id]).Location == new Point(197, 164), "VST layout restored by identity");
+            ArrangeChain();
+            _host.Assert(!_positions.ContainsKey(Return), "Arrange restores automatic output");
+            DragTo(id, new Point(504, 156));
+            _host.Assert(Bounds(_cards[Return]).Left == 504 + Pitch, "Output follows the rightmost VST again");
+        }
+
         internal void VerifyWindowMovement()
         {
             Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);

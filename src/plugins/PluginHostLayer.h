@@ -36,6 +36,9 @@ bool setWorkerPluginPresetBase64(int handle, const std::string& presetBase64, st
 std::string workerPluginParameterStateBase64(int handle, std::string& error);
 bool setWorkerPluginParameterStateBase64(int handle, const std::string& parameterStateBase64, std::string& error);
 std::string workerPluginParameterInfo(int handle, std::string& error);
+#ifdef ELKA_REWORKED_REMOTE
+std::string workerRemoteControl(int handle, const std::string& request, std::string& error);
+#endif
 bool setWorkerPluginNamedControl(int handle, const std::string& controlName, const std::string& valueText, std::string& result, std::string& error);
 void pollWorkerPluginMessages(int milliseconds);
 void destroyWorkerPluginProcessor(int handle);
@@ -136,6 +139,9 @@ public:
     std::string pluginNodeParameterStateBase64(int slot);
     bool setPluginNodeParameterStateBase64(int slot, const std::string& parameterStateBase64);
     std::string pluginNodeParameterInfo(int slot);
+#ifdef ELKA_REWORKED_REMOTE
+    std::string remoteControl(int slot, const std::string& request);
+#endif
     bool setPluginNodeNamedControl(int slot, const std::string& controlName, const std::string& valueText, std::string& result);
     bool togglePluginNodeInputRoute(int slot, int sourceChannel, int pluginPin) noexcept;
     bool togglePluginNodeOutputRoute(int slot, int pluginPin, int destinationChannel) noexcept;

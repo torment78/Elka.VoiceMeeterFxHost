@@ -2,8 +2,8 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <Configurations>Debug;Release;Reworked</Configurations>
-    <Version>0.8.4.0</Version>
-    <InformationalVersion>0.8.4.0</InformationalVersion>
+    <Version>0.8.4.1</Version>
+    <InformationalVersion>0.8.4.1</InformationalVersion>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
@@ -28,6 +28,10 @@
     <NativeBuildPreset Condition="'$(NativeBuildPreset)' == '' and '$(NativeBuildConfiguration)' != 'Release' and '$(NativeCMakePreset)' == 'vs2022-x64'">debug-vs2022</NativeBuildPreset>
     <NativeBuildPreset Condition="'$(NativeBuildPreset)' == '' and '$(NativeBuildConfiguration)' == 'Release'">release-vs2026</NativeBuildPreset>
     <NativeBuildPreset Condition="'$(NativeBuildPreset)' == ''">debug-vs2026</NativeBuildPreset>
+    <NativeBuildArgs>--preset $(NativeBuildPreset)</NativeBuildArgs>
+    <NativeBuildDir Condition="'$(Configuration)' == 'Reworked'">artifacts\native-reworked</NativeBuildDir>
+    <NativeConfigureArgs Condition="'$(Configuration)' == 'Reworked'">-B &quot;$(NativeBuildDir)&quot; -DELKA_REWORKED_REMOTE=ON</NativeConfigureArgs>
+    <NativeBuildArgs Condition="'$(Configuration)' == 'Reworked'">&quot;$(NativeBuildDir)&quot; --config $(NativeBuildConfiguration) --parallel 4</NativeBuildArgs>
     <NativeBridgePath>$(RepoRoot)\$(NativeBuildDir)\$(NativeBuildConfiguration)\ElkaVoiceMeeterFxHost.Native.dll</NativeBridgePath>
     <RealtimeCoreBridgePath>$(RepoRoot)\$(NativeBuildDir)\$(NativeBuildConfiguration)\ElkaVoiceMeeterFxHost.RealtimeCore.dll</RealtimeCoreBridgePath>
     <Vst2SdkPath Condition="'$(Vst2SdkPath)' == '' and '$(ELKA_VST2_SDK_PATH)' != ''">$(ELKA_VST2_SDK_PATH)</Vst2SdkPath>
@@ -98,13 +102,13 @@
   </Target>
   <Target Name="BuildNativeBridge" BeforeTargets="PrepareResources" DependsOnTargets="ValidateVst2SdkPath" Condition="'$(UsePrebuiltSignedPayloads)' != 'true'">
     <Message Importance="high" Text="Configuring native VoiceMeeter bridge: $(NativeVst2ConfigureArg)" />
-    <Exec Command="&quot;$(CMakeExe)&quot; --preset $(NativeCMakePreset) $(NativeVst2ConfigureArg)"
+    <Exec Command="&quot;$(CMakeExe)&quot; --preset $(NativeCMakePreset) $(NativeVst2ConfigureArg) $(NativeConfigureArgs)"
           WorkingDirectory="$(RepoRoot)" />
     <Message Importance="high" Text="Building native VoiceMeeter bridge: $(NativeBuildPreset)" />
-    <Exec Command="&quot;$(CMakeExe)&quot; --build --preset $(NativeBuildPreset) --target ElkaVoiceMeeterFxHost.Native"
+    <Exec Command="&quot;$(CMakeExe)&quot; --build $(NativeBuildArgs) --target ElkaVoiceMeeterFxHost.Native"
           WorkingDirectory="$(RepoRoot)" />
     <Message Importance="high" Text="Building realtime core bridge: $(NativeBuildPreset)" />
-    <Exec Command="&quot;$(CMakeExe)&quot; --build --preset $(NativeBuildPreset) --target ElkaVoiceMeeterFxHost.RealtimeCore"
+    <Exec Command="&quot;$(CMakeExe)&quot; --build $(NativeBuildArgs) --target ElkaVoiceMeeterFxHost.RealtimeCore"
           WorkingDirectory="$(RepoRoot)" />
   </Target>
   <Target Name="CopyNativeBridge" AfterTargets="BuildNativeBridge" Condition="'$(PublishSingleFile)' != 'true'">
@@ -120,7 +124,7 @@
           DependsOnTargets="BuildNativeBridge"
           Condition="'$(SkipPluginWorkerBuild)' != 'true' and '$(UsePrebuiltSignedPayloads)' != 'true'">
     <Message Importance="high" Text="Building native Elka plugin worker" />
-    <Exec Command="&quot;$(CMakeExe)&quot; --build --preset $(NativeBuildPreset) --target Elka.PluginWorker"
+    <Exec Command="&quot;$(CMakeExe)&quot; --build $(NativeBuildArgs) --target Elka.PluginWorker"
           WorkingDirectory="$(RepoRoot)" />
     <ItemGroup>
       <PluginWorkerBuildOutput Include="$(PluginWorkerOutputDir)Elka.PluginWorker.exe" />

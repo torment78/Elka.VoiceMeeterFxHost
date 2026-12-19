@@ -11,7 +11,7 @@ public partial class MainWindow
 {
     private sealed partial class ChainWindow
     {
-        private const double CardWidth = 132, Pitch = 175, FirstPinY = 40;
+        private const double CardWidth = 132, Pitch = 175, FirstPinY = 40, MarginX = 28, Clearance = 16;
         private readonly Dictionary<string, Brush> _outlines = [];
         private readonly Dictionary<string, Brush> _cableColors = [];
         private readonly List<Button> _rightLabels = [];
@@ -25,15 +25,11 @@ public partial class MainWindow
                 (_graph.Owners(c.From).Contains(Endpoint.Id) || _graph.Owners(c.To).Contains(Endpoint.Id)))
                 .Select(c => c.Link!).Distinct().ToList();
             double y = 42 + 22 * links.Count;
-            double x = 28;
-            DrawEndpoint(Send, new Point(x, y));
-            foreach (var id in ids)
-            {
-                x += Pitch;
-                var point = _positions.GetValueOrDefault(id, new Point(x, y));
-                DrawProcessor(id, point);
-            }
-            DrawEndpoint(Return, new Point(Math.Max(x + Pitch, _cards.Values.Max(Canvas.GetLeft) + Pitch), y));
+            DrawEndpoint(Send, new Point(MarginX, y));
+            foreach (var id in ids) DrawProcessor(id, default);
+            DrawEndpoint(Return, new Point(MarginX, y));
+            PlaceProcessors(ids, y);
+            PositionReturn();
             SizeDiagram();
             if (!Patched)
                 for (var pin = 0; pin < VisibleEndpointPins; pin++)
@@ -90,17 +86,99 @@ public partial class MainWindow
             }
         }
 
+        private static Rect Bounds(Canvas card) =>
+            new(Canvas.GetLeft(card), Canvas.GetTop(card), card.Width, card.Height);
+
+        private static void Place(Canvas card, Point point)
+        {
+            Canvas.SetLeft(card, point.X);
+            Canvas.SetTop(card, point.Y);
+        }
+
+        private Point ClearInput(Point point, Canvas card)
+        {
+            var input = Bounds(_cards[Send]);
+            point.X = Math.Max(14, point.X);
+            point.Y = Math.Max(26, point.Y);
+            if (point.Y < input.Bottom + Clearance && point.Y + card.Height > input.Top - Clearance)
+                point.X = Math.Max(point.X, input.Right + Clearance);
+            return point;
+        }
+
+        private void PlaceProcessors(List<string> ids, double top)
+        {
+            // Reserve all known positions first, even if a new VST sorts before them.
+            var occupied = new List<Rect>();
+            foreach (var id in ids)
+            {
+                if (!_positions.TryGetValue(id, out var point)) continue;
+                var card = _cards[id];
+                Place(card, ClearInput(point, card));
+                occupied.Add(Bounds(card));
+            }
+            if (occupied.Count == ids.Count) return;
+
+            // New VSTs fill gaps, then wrap before the output rather than stretching the chain.
+            double width = _scroll.ViewportWidth > 0 ? _scroll.ViewportWidth : 1140 - 24;
+            double limit = width - MarginX - Pitch + Clearance;
+            if (_positions.TryGetValue(Return, out var manual))
+            {
+                var output = _cards[Return];
+                occupied.Add(new Rect(manual, new Size(output.Width, output.Height)));
+                limit = manual.X;
+            }
+            int columns = Math.Max(1, (int)((limit - MarginX - CardWidth - Clearance) / Pitch));
+            double rowPitch = ids.Max(id => _cards[id].Height) + 24;
+            int cell = 0;
+            foreach (var id in ids)
+            {
+                if (_positions.ContainsKey(id)) continue;
+                var card = _cards[id];
+                Rect candidate;
+                do
+                {
+                    var point = new Point(MarginX + (1 + cell % columns) * Pitch, top + cell / columns * rowPitch);
+                    candidate = new Rect(point, new Size(card.Width, card.Height));
+                    cell++;
+                } while (occupied.Any(rect => Rect.Inflate(rect, Clearance, Clearance).IntersectsWith(candidate)));
+                Place(card, candidate.Location);
+                _positions[id] = candidate.Location;
+                occupied.Add(candidate);
+            }
+        }
+
+        private void PositionReturn()
+        {
+            var output = _cards[Return];
+            if (!_positions.TryGetValue(Return, out var point))
+            {
+                double last = _cards.Where(p => p.Key != Return).Max(p => Canvas.GetLeft(p.Value));
+                Place(output, new Point(last + Pitch, Canvas.GetTop(_cards[Send])));
+                return;
+            }
+
+            // Keep the preferred spot when another card temporarily blocks it.
+            point = ClearInput(point, output);
+            foreach (var (id, card) in _cards.OrderBy(item => Canvas.GetLeft(item.Value)))
+            {
+                if (id is Send or Return) continue;
+                var other = Bounds(card);
+                if (point.Y < other.Bottom + Clearance && point.Y + output.Height > other.Top - Clearance &&
+                    point.X + output.Width > other.Left - Clearance)
+                    point.X = Math.Max(point.X, other.Right + Clearance);
+            }
+            Place(output, point);
+        }
+
         private void SizeDiagram()
         {
-            _canvas.Width = Math.Max(_scroll.ViewportWidth, _cards.Values.Max(c => Canvas.GetLeft(c) + c.Width) + 28);
+            _canvas.Width = Math.Max(_scroll.ViewportWidth, _cards.Values.Max(c => Canvas.GetLeft(c) + c.Width) + MarginX);
             _canvas.Height = Math.Max(162, _cards.Values.Max(c => Canvas.GetTop(c) + c.Height) + 38);
         }
 
         private void ResizeEdges()
         {
-            var right = _cards[Return];
-            var last = _cards.Where(pair => pair.Key != Return).Max(pair => Canvas.GetLeft(pair.Value));
-            Canvas.SetLeft(right, Math.Max(last + Pitch, _scroll.ViewportWidth - CardWidth - 28));
+            PositionReturn();
             SizeDiagram();
             foreach (var badge in _rightLabels) Canvas.SetLeft(badge, _canvas.Width - 72);
             foreach (var (path, _, geometry) in _wires) path.Data = geometry();

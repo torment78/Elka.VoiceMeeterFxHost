@@ -21,6 +21,9 @@ inline constexpr LONG SandboxCommandSetParameters = 8;
 inline constexpr LONG SandboxCommandGetParameterInfo = 9;
 inline constexpr LONG SandboxCommandSetControl = 10;
 inline constexpr LONG SandboxCommandCloseEditor = 11;
+#ifdef ELKA_REWORKED_REMOTE
+inline constexpr LONG SandboxCommandRemoteControl = 12;
+#endif
 
 struct SandboxAudioHeader
 {

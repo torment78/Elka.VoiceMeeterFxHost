@@ -3636,6 +3636,24 @@ __declspec(dllexport) int __cdecl ElkaFx_SetPluginNodeParameterState(int slot, c
     }
 }
 
+#ifdef ELKA_REWORKED_REMOTE
+__declspec(dllexport) int __cdecl ElkaFx_RemoteVstControl(int slot, const char* command, char* output, int capacity)
+{
+    if (!command || !output || capacity <= 0) return -1;
+    std::unique_lock guard(g_mutex, std::try_to_lock);
+    if (!guard.owns_lock()) return -2;
+    if (!g_host) return -1;
+    try
+    {
+        const auto text = g_host->plugins.remoteControl(slot, command);
+        if (text.empty() || text.size() > static_cast<size_t>(capacity)) return -1;
+        std::memcpy(output, text.data(), text.size());
+        return static_cast<int>(text.size());
+    }
+    catch (...) { return -1; }
+}
+#endif
+
 __declspec(dllexport) int __cdecl ElkaFx_GetPluginNodeParameterInfoLength(int slot)
 {
     try

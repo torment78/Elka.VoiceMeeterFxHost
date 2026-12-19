@@ -53,7 +53,12 @@ internal static class AuxiliaryWindowPlacement
 
 internal sealed class WindowPlacementStore
 {
-    internal sealed record Placement(double Left, double Top, double Width, double Height, bool Maximized);
+    internal sealed record Placement(double Left, double Top, double Width, double Height, bool Maximized)
+    {
+#if FXHOST_REWORKED
+        public Dictionary<string, Point>? ChainPositions { get; init; }
+#endif
+    }
     private readonly object _gate = new();
     private readonly string _path;
     private readonly Dictionary<string, Placement> _placements;
@@ -86,6 +91,10 @@ internal sealed class WindowPlacementStore
         if (resizable) { window.Width = bounds.Width; window.Height = bounds.Height; }
         window.Left = bounds.Left; window.Top = bounds.Top;
         if (resizable && saved.Maximized) window.WindowState = WindowState.Maximized;
+#if FXHOST_REWORKED
+        if (window is IChainLayout chain && saved.ChainPositions is { Count: > 0 } positions)
+            chain.RestorePositions(positions);
+#endif
     }
 
     internal static Rect Clamp(Rect bounds, IEnumerable<Rect> screens, double minWidth, double minHeight)
@@ -106,6 +115,10 @@ internal sealed class WindowPlacementStore
         if (bounds.IsEmpty) return;
         var entry = new Placement(bounds.Left, bounds.Top, bounds.Width, bounds.Height, window.WindowState == WindowState.Maximized);
         if (!Valid(entry)) return;
+#if FXHOST_REWORKED
+        if (window is IChainLayout chain)
+            entry = entry with { ChainPositions = chain.CapturePositions() };
+#endif
         lock (_gate)
         {
             if (_placements.TryGetValue(key, out var previous) && previous == entry) return;

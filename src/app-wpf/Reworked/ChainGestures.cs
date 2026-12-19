@@ -66,10 +66,10 @@ public partial class MainWindow
             }
             if (!_selection.Contains(id)) { ClearSelection(); _selection.Add(id); }
             UpdateSelection();
-            if (id is Send or Return) return;
+            if (id == Send) return;
             BeginGesture(e);
             if (!_gestureActive) return;
-            foreach (var selected in _selection.Where(key => key != Send && key != Return))
+            foreach (var selected in _selection.Where(key => id == Return ? key == Return : key is not Send and not Return))
                 _dragging[selected] = new Point(Canvas.GetLeft(_cards[selected]), Canvas.GetTop(_cards[selected]));
         }
 
@@ -114,18 +114,23 @@ public partial class MainWindow
                 _box.Width = rect.Width;
                 _box.Height = rect.Height;
             }
-            else if (_dragging.Count > 0)
+            else if (_dragging.Count > 0) MoveCards(point - _origin);
+        }
+
+        private void MoveCards(Vector delta)
+        {
+            // A click to select or expand the return must not pin it.
+            if (_dragging.ContainsKey(Return) && !_positions.ContainsKey(Return) &&
+                Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance &&
+                Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+            foreach (var (id, location) in _dragging)
             {
-                var delta = point - _origin;
-                foreach (var (id, location) in _dragging)
-                {
-                    var moved = new Point(Math.Max(14, location.X + delta.X), Math.Max(26, location.Y + delta.Y));
-                    Canvas.SetLeft(_cards[id], moved.X);
-                    Canvas.SetTop(_cards[id], moved.Y);
-                    _positions[id] = moved;
-                }
-                ResizeEdges();
+                var moved = ClearInput(location + delta, _cards[id]);
+                Place(_cards[id], moved);
+                _positions[id] = moved;
             }
+            ResizeEdges();
+            if (_dragging.ContainsKey(Return)) _positions[Return] = Bounds(_cards[Return]).Location;
         }
 
         private string? CardAt(Point point, string? except = null) => _cards.FirstOrDefault(pair =>

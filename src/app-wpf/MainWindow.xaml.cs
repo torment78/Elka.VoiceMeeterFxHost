@@ -8282,7 +8282,10 @@ private void RefreshEndpointButtonSelection()
 
         return output.ToString();
     }
-    private async void OpenPluginEditorWithSavedData(PluginNodeSnapshot node)
+    private void OpenPluginEditorWithSavedData(PluginNodeSnapshot node) =>
+        OpenPluginEditorCore(node, () => _engine.OpenPluginEditor(node.Slot, $"{node.Name} - ID {node.InstanceId}"));
+
+    private void OpenPluginEditorCore(PluginNodeSnapshot node, Func<string> open)
     {
         if (node.MissingPlugin)
         {
@@ -8307,13 +8310,18 @@ private void RefreshEndpointButtonSelection()
         }
 
         BeginPluginEditHistory(node);
-        AppendLog(_engine.OpenPluginEditor(node.Slot, $"{node.Name} - ID {node.InstanceId}"));
+        AppendLog(open());
 
         if (pendingRestore is null)
         {
             return;
         }
 
+        FinishOpeningPluginEditor(node, pendingRestore);
+    }
+
+    private async void FinishOpeningPluginEditor(PluginNodeSnapshot node, PendingPluginSavedData pendingRestore)
+    {
         await Task.Delay(200);
         var currentNode = _settings.PluginNodes.FirstOrDefault(candidate => candidate.Slot == pendingRestore.Slot);
         if (!ReferenceEquals(currentNode, node) || !ReferenceEquals(GetPendingPluginRestore(node), pendingRestore))

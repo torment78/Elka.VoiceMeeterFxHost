@@ -1,0 +1,923 @@
+[
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "HOST_DISCOVER",
+    "requestId": "d",
+    "payload": {}
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "HOST_INFO",
+    "requestId": "d",
+    "payload": {
+      "hostId": "00000000-0000-4000-8000-000000000001",
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "hostName": "MIX-PC",
+      "hostVersion": "0.8.4.0",
+      "controlPort": 6991,
+      "address": "192.168.1.45",
+      "mixerType": "Standard",
+      "mixerReady": true,
+      "capabilities": {
+        "fxChainList": true,
+        "pluginBypass": true,
+        "parameterControl": true,
+        "remoteEditor": true,
+        "presetManagement": true,
+        "chainReordering": false,
+        "pluginManagement": false
+      },
+      "tls": true,
+      "certificateSha256": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "HOST_INFO",
+    "requestId": "info",
+    "payload": {}
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "HOST_INFO",
+    "requestId": "info",
+    "payload": {
+      "hostId": "00000000-0000-4000-8000-000000000001",
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "hostName": "MIX-PC",
+      "hostVersion": "0.8.4.0",
+      "controlPort": 6991,
+      "address": "192.168.1.45",
+      "mixerType": "Standard",
+      "mixerReady": true,
+      "capabilities": {
+        "fxChainList": true,
+        "pluginBypass": true,
+        "parameterControl": true,
+        "remoteEditor": true,
+        "presetManagement": true,
+        "chainReordering": false,
+        "pluginManagement": false
+      },
+      "tls": true,
+      "certificateSha256": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "HOST_AUTH",
+    "requestId": "pair",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "deviceName": "Studio Tablet",
+      "pairingCode": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "pair",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "deviceId": "00000000-0000-4000-8000-000000000004",
+      "token": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "host": {
+        "hostId": "00000000-0000-4000-8000-000000000001",
+        "sessionId": "00000000-0000-4000-8000-000000000002",
+        "hostName": "MIX-PC",
+        "hostVersion": "0.8.4.0",
+        "controlPort": 6991,
+        "address": "192.168.1.45",
+        "mixerType": "Standard",
+        "mixerReady": true,
+        "capabilities": {
+          "fxChainList": true,
+          "pluginBypass": true,
+          "parameterControl": true,
+          "remoteEditor": true,
+          "presetManagement": true,
+          "chainReordering": false,
+          "pluginManagement": false
+        },
+        "tls": true,
+        "certificateSha256": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      }
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "HOST_AUTH",
+    "requestId": "reconnect",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "deviceId": "00000000-0000-4000-8000-000000000004",
+      "token": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "reconnect",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "deviceId": "00000000-0000-4000-8000-000000000004",
+      "token": null,
+      "host": {
+        "hostId": "00000000-0000-4000-8000-000000000001",
+        "sessionId": "00000000-0000-4000-8000-000000000002",
+        "hostName": "MIX-PC",
+        "hostVersion": "0.8.4.0",
+        "controlPort": 6991,
+        "address": "192.168.1.45",
+        "mixerType": "Standard",
+        "mixerReady": true,
+        "capabilities": {
+          "fxChainList": true,
+          "pluginBypass": true,
+          "parameterControl": true,
+          "remoteEditor": true,
+          "presetManagement": true,
+          "chainReordering": false,
+          "pluginManagement": false
+        },
+        "tls": true,
+        "certificateSha256": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      }
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "HOST_SUBSCRIBE",
+    "requestId": "sub",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "sub",
+    "payload": {
+      "revision": 3
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "HOST_HEARTBEAT",
+    "requestId": "ping",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "ping",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "HOST_HEARTBEAT",
+    "requestId": null,
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "revision": 3,
+      "mixerReady": true
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_LIST",
+    "requestId": "all",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_LIST_RESULT",
+    "requestId": "all",
+    "payload": {
+      "revision": 3,
+      "channels": [
+        {
+          "channelId": "strip.hardware.1",
+          "name": "Hardware In 1",
+          "routingPosition": "IN-IN",
+          "channels": 2,
+          "related": [],
+          "count": 1
+        },
+        {
+          "channelId": "strip.hardware.2",
+          "name": "Hardware In 2",
+          "routingPosition": "IN-IN",
+          "channels": 2,
+          "related": [],
+          "count": 0
+        },
+        {
+          "channelId": "strip.virtual.vaio",
+          "name": "VAIO",
+          "routingPosition": "IN-IN",
+          "channels": 8,
+          "related": [],
+          "count": 0
+        },
+        {
+          "channelId": "bus.hardware.a1",
+          "name": "A1 8ch",
+          "routingPosition": "OUT-OUT",
+          "channels": 8,
+          "related": [],
+          "count": 0
+        },
+        {
+          "channelId": "bus.hardware.a2",
+          "name": "A2 8ch",
+          "routingPosition": "OUT-OUT",
+          "channels": 8,
+          "related": [],
+          "count": 0
+        },
+        {
+          "channelId": "bus.virtual.b1",
+          "name": "B1 8ch",
+          "routingPosition": "OUT-OUT",
+          "channels": 8,
+          "related": [],
+          "count": 0
+        }
+      ]
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_LIST",
+    "requestId": "mic",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "channelId": "strip.hardware.1"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_LIST_RESULT",
+    "requestId": "mic",
+    "payload": {
+      "revision": 3,
+      "channelId": "strip.hardware.1",
+      "name": "Hardware In 1",
+      "routingPosition": "IN-IN",
+      "channels": 2,
+      "related": [],
+      "plugins": [
+        {
+          "instanceId": "00000000-0000-4000-8000-000000000003",
+          "channelId": "strip.hardware.1",
+          "name": "Mic level",
+          "originalName": "Gain",
+          "format": "VST3",
+          "position": 0,
+          "enabled": true,
+          "bypassed": false,
+          "failed": false,
+          "group": null,
+          "sidechainInputs": 0,
+          "sidechainIn": false,
+          "sidechainOut": false,
+          "manufacturer": "Example",
+          "classId": "12345abc",
+          "hasEditor": true,
+          "hasParameters": true,
+          "latencySamples": 0,
+          "presetName": "Default"
+        }
+      ]
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_GET_PARAMETERS",
+    "requestId": "params",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "offset": 0,
+      "watch": true
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_PARAMETERS_RESULT",
+    "requestId": "params",
+    "payload": {
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "count": 1,
+      "offset": 0,
+      "parameters": [
+        {
+          "parameterId": 0,
+          "name": "Gain",
+          "normalized": 0.5,
+          "defaultNormalized": 0.5,
+          "display": "0.0",
+          "unit": "dB",
+          "stepCount": 0,
+          "automatable": true,
+          "readOnly": false
+        }
+      ]
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_BEGIN_EDIT",
+    "requestId": "begin",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "parameterId": 0
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "begin",
+    "payload": {
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "parameterId": 0
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_SET_PARAMETER",
+    "requestId": "set",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "parameterId": 0,
+      "normalized": 0.25
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "set",
+    "payload": {
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "parameterId": 0,
+      "normalized": 0.25
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_END_EDIT",
+    "requestId": "end",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "parameterId": 0
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "end",
+    "payload": {
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "parameterId": 0
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_PARAMETER_CHANGED",
+    "requestId": null,
+    "payload": {
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "parameterId": 0,
+      "normalized": 0.35
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_BYPASS",
+    "requestId": "bypass",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "bypassed": true
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_CHAIN_CHANGED",
+    "requestId": null,
+    "payload": {
+      "revision": 4,
+      "channelId": "strip.hardware.1"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_PLUGIN_STATE_CHANGED",
+    "requestId": null,
+    "payload": {
+      "channelId": "strip.hardware.1",
+      "revision": 4,
+      "plugin": {
+        "instanceId": "00000000-0000-4000-8000-000000000003",
+        "channelId": "strip.hardware.1",
+        "name": "Mic level",
+        "originalName": "Gain",
+        "format": "VST3",
+        "position": 0,
+        "enabled": true,
+        "bypassed": true,
+        "failed": false,
+        "group": null,
+        "sidechainInputs": 0,
+        "sidechainIn": false,
+        "sidechainOut": false,
+        "manufacturer": "Example",
+        "classId": "12345abc",
+        "hasEditor": true,
+        "hasParameters": true,
+        "latencySamples": 0,
+        "presetName": "Default"
+      }
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "bypass",
+    "payload": {
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "revision": 4,
+      "bypassed": true
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_GET_PRESETS",
+    "requestId": "programs",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "offset": 0
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_PRESETS_RESULT",
+    "requestId": "programs",
+    "payload": {
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "offset": 0,
+      "programs": {
+        "count": 2,
+        "current": 0,
+        "names": [
+          "Default",
+          "Low"
+        ]
+      }
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_SET_PRESET",
+    "requestId": "preset",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "program": 1
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_PLUGIN_STATE_CHANGED",
+    "requestId": null,
+    "payload": {
+      "revision": 4,
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "program": 1
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "preset",
+    "payload": {
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "offset": 1,
+      "programs": {
+        "count": 2,
+        "current": 1,
+        "names": [
+          "Low"
+        ]
+      }
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_OPEN_EDITOR",
+    "requestId": "open",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "preferredFps": 30,
+      "supportedTransports": [
+        "H264_TLS",
+        "JPEG_TLS"
+      ]
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "open",
+    "payload": {
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "pendingApproval": true
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_EDITOR_READY",
+    "requestId": "open",
+    "payload": {
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "editorSessionId": "00000000-0000-4000-8000-000000000005",
+      "width": 800,
+      "height": 620,
+      "transport": "H264_TLS",
+      "fps": 30,
+      "streamPort": 53102,
+      "streamToken": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "HOST_AUTH",
+    "requestId": "video",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "editorSessionId": "00000000-0000-4000-8000-000000000005",
+      "streamToken": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "video",
+    "payload": {
+      "editorSessionId": "00000000-0000-4000-8000-000000000005"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_EDITOR_RESIZED",
+    "requestId": null,
+    "payload": {
+      "editorSessionId": "00000000-0000-4000-8000-000000000005",
+      "width": 800,
+      "height": 620
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_EDITOR_INPUT",
+    "requestId": "i1",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "editorSessionId": "00000000-0000-4000-8000-000000000005",
+      "sequence": 1,
+      "action": "pointerDown",
+      "x": 0.2,
+      "y": 0.4,
+      "button": "left"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "i1",
+    "payload": {
+      "editorSessionId": "00000000-0000-4000-8000-000000000005",
+      "sequence": 1
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_EDITOR_INPUT",
+    "requestId": "i2",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "editorSessionId": "00000000-0000-4000-8000-000000000005",
+      "sequence": 2,
+      "action": "pointerMove",
+      "x": 0.24,
+      "y": 0.45
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "i2",
+    "payload": {
+      "editorSessionId": "00000000-0000-4000-8000-000000000005",
+      "sequence": 2
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_EDITOR_INPUT",
+    "requestId": "i3",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "editorSessionId": "00000000-0000-4000-8000-000000000005",
+      "sequence": 3,
+      "action": "pointerUp",
+      "x": 0.24,
+      "y": 0.45,
+      "button": "left"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "i3",
+    "payload": {
+      "editorSessionId": "00000000-0000-4000-8000-000000000005",
+      "sequence": 3
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_EDITOR_INPUT",
+    "requestId": "i4",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "editorSessionId": "00000000-0000-4000-8000-000000000005",
+      "sequence": 4,
+      "action": "wheel",
+      "x": 0.24,
+      "y": 0.45,
+      "delta": 120
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "i4",
+    "payload": {
+      "editorSessionId": "00000000-0000-4000-8000-000000000005",
+      "sequence": 4
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_EDITOR_INPUT",
+    "requestId": "i5",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "editorSessionId": "00000000-0000-4000-8000-000000000005",
+      "sequence": 5,
+      "action": "keyDown",
+      "key": "Shift"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "i5",
+    "payload": {
+      "editorSessionId": "00000000-0000-4000-8000-000000000005",
+      "sequence": 5
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_EDITOR_INPUT",
+    "requestId": "i6",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "editorSessionId": "00000000-0000-4000-8000-000000000005",
+      "sequence": 6,
+      "action": "keyUp",
+      "key": "Shift"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "i6",
+    "payload": {
+      "editorSessionId": "00000000-0000-4000-8000-000000000005",
+      "sequence": 6
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_CLOSE_EDITOR",
+    "requestId": "close",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "editorSessionId": "00000000-0000-4000-8000-000000000005"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_EDITOR_CLOSED",
+    "requestId": "close",
+    "payload": {
+      "editorSessionId": "00000000-0000-4000-8000-000000000005"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_OPEN_EDITOR",
+    "requestId": "second",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "supportedTransports": [
+        "JPEG_TLS"
+      ]
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ACK",
+    "requestId": "second",
+    "payload": {
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "pendingApproval": true
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_EDITOR_ERROR",
+    "requestId": "second",
+    "payload": {
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "code": "DECLINED",
+      "message": "Local user declined."
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_CHAIN_CHANGED",
+    "requestId": null,
+    "payload": {
+      "revision": 5,
+      "channelId": "strip.hardware.1"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_PLUGIN_REMOVED",
+    "requestId": null,
+    "payload": {
+      "revision": 5,
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "channelId": "strip.hardware.1"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_BYPASS",
+    "requestId": "old",
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "instanceId": "00000000-0000-4000-8000-000000000003",
+      "bypassed": false
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "ERROR",
+    "requestId": "old",
+    "payload": {
+      "code": "STALE_INSTANCE",
+      "message": "Re-read the FX list."
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_CHAIN_CHANGED",
+    "requestId": null,
+    "payload": {
+      "revision": 6,
+      "channelId": "strip.hardware.1"
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "FX_PLUGIN_ADDED",
+    "requestId": null,
+    "payload": {
+      "revision": 6,
+      "channelId": "strip.hardware.1",
+      "plugin": {
+        "instanceId": "00000000-0000-4000-8000-000000000006",
+        "channelId": "strip.hardware.1",
+        "name": "Mic level",
+        "originalName": "Gain",
+        "format": "VST3",
+        "position": 0,
+        "enabled": true,
+        "bypassed": false,
+        "failed": false,
+        "group": null,
+        "sidechainInputs": 0,
+        "sidechainIn": false,
+        "sidechainOut": false,
+        "manufacturer": "Example",
+        "classId": "12345abc",
+        "hasEditor": true,
+        "hasParameters": true,
+        "latencySamples": 0,
+        "presetName": "Default"
+      }
+    }
+  },
+  {
+    "protocol": "VMFX_REMOTE",
+    "version": 1,
+    "type": "HOST_SHUTDOWN",
+    "requestId": null,
+    "payload": {
+      "sessionId": "00000000-0000-4000-8000-000000000002"
+    }
+  }
+]

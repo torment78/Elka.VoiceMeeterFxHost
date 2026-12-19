@@ -127,6 +127,29 @@ internal sealed class TrayController : IDisposable
     public void ShowCloseHint() => Post(icon => icon.ShowBalloonTip(2500, Title,
         "Still running in the tray. Right-click the tray icon and choose Shutdown to exit.", Forms.ToolTipIcon.Info));
 
+#if FXHOST_REWORKED
+    private int _sharing;
+    private string _failureSummary = "";
+    private void UpdateTooltip(Forms.NotifyIcon icon) =>
+        icon.Text = Title + _failureSummary + (_sharing == 0 ? "" : $" - Sharing {_sharing} editor(s)");
+
+    internal void UpdateSharing(int count, Action stop) => Post(icon =>
+    {
+        _sharing = count;
+        UpdateTooltip(icon);
+        var menu = icon.ContextMenuStrip!;
+        if (menu.Items["sharing"] is { } old)
+        {
+            menu.Items.Remove(old);
+            old.Dispose();
+        }
+        if (count == 0) return;
+        var button = new Forms.ToolStripMenuItem($"Stop sharing editors ({count})") { Name = "sharing" };
+        button.Click += (_, _) => stop();
+        menu.Items.Insert(0, button);
+    });
+#endif
+
     public void UpdateFailures(TrayReloadItem[] failed)
     {
         Post(icon =>
@@ -143,6 +166,10 @@ internal sealed class TrayController : IDisposable
                 icon.Icon = _failureIcon;
                 icon.Text = $"{Title} - {summary}";
             }
+#if FXHOST_REWORKED
+            _failureSummary = failed.Length == 0 ? "" : " - " + summary;
+            UpdateTooltip(icon);
+#endif
             var menu = icon.ContextMenuStrip!;
             foreach (var stale in menu.Items.Cast<Forms.ToolStripItem>().Where(item => Equals(item.Tag, FailureTag)).ToArray())
             {

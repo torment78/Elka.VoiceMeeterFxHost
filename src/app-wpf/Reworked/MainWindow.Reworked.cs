@@ -42,6 +42,7 @@ public partial class MainWindow
         var graph = new ReworkedGraph(_kind, _settings);
         _chainPipe = new ReworkedPipe(Dispatcher, id => OpenChain(id),
             (id, pluginId) => OpenChainEditor(id, pluginId, OpenPluginEditorWithSavedData), graph.Snapshot(IsPluginFailed));
+        StartRemote();
     }
 
     private bool OpenChainEditor(string id, string pluginId, Action<PluginNodeSnapshot> open)
@@ -57,6 +58,8 @@ public partial class MainWindow
 
     private void StopReworked()
     {
+        _remote?.Dispose();
+        _remote = null;
         _chainPipe?.Dispose();
         _chainPipe = null;
         foreach (var window in _chains.Values.ToArray()) window.Close();
@@ -73,6 +76,7 @@ public partial class MainWindow
             if (_isShuttingDown) return;
             var graph = new ReworkedGraph(_kind, _settings);
             _chainPipe?.Publish(graph.Snapshot(IsPluginFailed));
+            _remote?.Refresh(graph);
             foreach (var window in _chains.Values.ToArray())
             {
                 if (!graph.Endpoints.Contains(window.Endpoint)) window.Close();
